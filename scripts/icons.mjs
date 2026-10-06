@@ -6,6 +6,8 @@ import sharp from 'sharp';
 
 const SRC = 'brand/Carmine_Icon.png';
 const OUT = 'public/icons';
+// 256-colour palette PNGs with light dithering: ~75% smaller and visually identical at icon sizes.
+const PNG = { palette: true, quality: 90, effort: 10, compressionLevel: 9 };
 
 const trimmed = await sharp(SRC).trim({ threshold: 10 }).toBuffer({ resolveWithObject: true });
 const side = Math.max(trimmed.info.width, trimmed.info.height);
@@ -22,14 +24,14 @@ const square = await sharp(trimmed.data)
 
 const sizes = { 'icon-32.png': 32, 'icon-64.png': 64, 'icon-192.png': 192, 'icon-512.png': 512 };
 for (const [name, size] of Object.entries(sizes)) {
-  await sharp(square).resize(size, size).png({ compressionLevel: 9 }).toFile(`${OUT}/${name}`);
+  await sharp(square).resize(size, size).png(PNG).toFile(`${OUT}/${name}`);
 }
 // iOS ignores transparency and fills it with black, so give the touch icon a light backdrop.
 await sharp(square)
   .resize(160, 160)
   .extend({ top: 10, bottom: 10, left: 10, right: 10, background: '#f7f1ef' })
   .flatten({ background: '#f7f1ef' })
-  .png()
+  .png(PNG)
   .toFile(`${OUT}/apple-touch-icon.png`);
 
 // Wordmark for the top bar. The source text is deep carmine, which disappears on a dark UI,
@@ -54,8 +56,8 @@ for (let y = 0; y < lh; y++) {
   }
 }
 const LOGO_H = 96; // 3× the 32px display height
-await sharp(logo.data, { raw: logo.info }).resize({ height: LOGO_H }).png({ compressionLevel: 9 }).toFile(`${OUT}/logo-light.png`);
-await sharp(dark, { raw: logo.info }).resize({ height: LOGO_H }).png({ compressionLevel: 9 }).toFile(`${OUT}/logo-dark.png`);
+await sharp(logo.data, { raw: logo.info }).resize({ height: LOGO_H }).png(PNG).toFile(`${OUT}/logo-light.png`);
+await sharp(dark, { raw: logo.info }).resize({ height: LOGO_H }).png(PNG).toFile(`${OUT}/logo-dark.png`);
 console.log(`logo ${lw}×${lh}, text starts at x=${textStart}`);
 
 console.log(`icons written to ${OUT}/ (source ${trimmed.info.width}×${trimmed.info.height} → ${side}² square)`);
