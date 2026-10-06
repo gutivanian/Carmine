@@ -1,0 +1,13 @@
+[
+  {
+    "date": "2026-10-06",
+    "macrostructure": "Workbench",
+    "theme": "custom",
+    "theme_axes": "light / grotesk-sans / warm",
+    "vibe": "quiet instrument panel, the palette is the only colour",
+    "enrichment": "palette-driven hand-built SVG (Tier B) in the preview",
+    "nav": "N9 edge-aligned toolbar",
+    "footer": "none (single-screen tool)",
+    "brief": "Carmine · palette generator with live landing/dashboard preview"
+  }
+]

@@ -1,0 +1,391 @@
+// End-to-end check of every Carmine feature in a real Chromium.
+//
+//   npm run build && npm run preview            (in another terminal; serves dist/ on :3005)
+//   BASE=http://localhost:3005 npm run test:e2e
+//
+// Screenshots of every template, device size and theme land in test-results/.
+// Runs against any static host serving the build, e.g. BASE=https://carmine.example.com.
+import { mkdirSync } from 'node:fs';
+import { chromium } from 'playwright';
+
+const OUT = 'test-results';
+mkdirSync(OUT, { recursive: true });
+
+const BASE = process.env.BASE ?? 'http://localhost:3005';
+const results = [];
+const errors = [];
+function check(name, ok, detail = '') {
+  results.push({ name, ok: !!ok, detail });
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
+}
+const hashParam = (page, k) => page.evaluate((k) => new URLSearchParams(location.hash.slice(1)).get(k), k);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
+const page = await ctx.newPage();
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+page.on('console', (m) => m.type() === 'error' && errors.push('console: ' + m.text()));
+
+// Fresh state: no stored prefs.
+await page.goto(BASE + '/');
+await page.evaluate(() => localStorage.clear());
+await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+
+// ---------- basics ----------
+check('page title', (await page.title()).includes('Carmine'));
+const logoOk = await page.evaluate(() => {
+  const l = document.querySelector('.logo-light');
+  return l && l.naturalWidth > 0 && getComputedStyle(l).display !== 'none';
+});
+check('wordmark logo (light) loaded and visible', logoOk);
+const favicon = await page.evaluate(() => [...document.querySelectorAll('link[rel=icon]')].map((l) => l.href));
+check('favicons linked', favicon.length === 2, favicon.join(', '));
+check('hash written on load', (await page.evaluate(() => location.hash)).includes('l='));
+
+// ---------- templates ----------
+const templates = await page.$$eval('label[title="Sample site"] option', (os) => os.map((o) => o.value));
+check('10 templates in dropdown', templates.length === 10, templates.join(','));
+const groups = await page.$$eval('label[title="Sample site"] optgroup', (gs) => gs.map((g) => g.label));
+check('templates grouped', groups.join() === 'Marketing,Commerce,Content,Apps', groups.join());
+for (const t of templates) {
+  await page.selectOption('label[title="Sample site"] select', t);
+  await sleep(250);
+  const info = await page.evaluate(() => {
+    const pv = document.querySelector('.pv');
+    return {
+      text: pv.innerText.length,
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    };
+  });
+  check(`template ${t} renders`, info.text > 300 && !info.overflow, `text ${info.text}, h-overflow ${info.overflow}`);
+  await page.screenshot({ path: `${OUT}/tpl-${t}.png` });
+}
+check('template in hash', (await hashParam(page, 't')) === templates.at(-1));
+await page.selectOption('label[title="Sample site"] select', 'product');
+
+// ---------- devices ----------
+const devices = await page.$$eval('label[title="Screen size"] option', (os) => os.map((o) => o.value));
+check('8 screen sizes', devices.length === 8, devices.join(','));
+for (const d of devices) {
+  await page.selectOption('label[title="Screen size"] select', d);
+  await sleep(250);
+  const info = await page.evaluate(() => {
+    const f = document.querySelector('.frame');
+    const pv = document.querySelector('.pv');
+    return {
+      frameW: f ? f.offsetWidth : null,
+      frameH: f ? f.offsetHeight : null,
+      boxH: f ? f.parentElement.getBoundingClientRect().height : null,
+      pvW: pv.getBoundingClientRect().width,
+      note: document.querySelector('.frame-note')?.textContent?.trim() ?? null,
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    };
+  });
+  check(
+    `device ${d}`,
+    d === 'fit' ? info.frameW === null : info.frameW > 300 && info.frameH > 2000 && info.boxH > 1000 && !info.overflow,
+    JSON.stringify(info),
+  );
+  if (['phone', 'tablet', 'desktop'].includes(d)) await page.screenshot({ path: `${OUT}/dev-${d}.png` });
+}
+await page.selectOption('label[title="Screen size"] select', 'fit');
+
+// ---------- sets ----------
+const setBtn = (label) => page.locator('.desk [role=radiogroup][aria-label^="How many"] button', { hasText: label });
+for (const [label, derived, status] of [
+  ['Single', 4, false],
+  ['Pair', 1, false],
+  ['Trio', 0, false],
+  ['Full', 0, true],
+]) {
+  await setBtn(label).click();
+  await sleep(100);
+  const info = await page.evaluate(() => ({
+    derived: document.querySelectorAll('.desk .chip.derived').length,
+    status: document.querySelectorAll('.desk .chip.compact').length,
+  }));
+  check(`set ${label}`, info.derived === derived && (info.status === 4) === status, JSON.stringify(info));
+}
+check('set in hash', (await hashParam(page, 'set')) === 'full');
+await setBtn('Trio').click();
+
+// ---------- mix / undo / redo ----------
+const mixBtn = page.locator('header.top .mix');
+const before = await hashParam(page, 'l');
+await mixBtn.click();
+await sleep(100);
+const afterMix = await hashParam(page, 'l');
+check('Mix button changes palette', afterMix !== before);
+await page.locator('header.top button[title^="Undo"]').click();
+check('Undo restores', (await hashParam(page, 'l')) === before);
+await page.locator('header.top button[title^="Redo"]').click();
+check('Redo re-applies', (await hashParam(page, 'l')) === afterMix);
+await page.mouse.click(500, 500); // focus the page
+await page.keyboard.press('Space');
+await sleep(100);
+check('Space mixes', (await hashParam(page, 'l')) !== afterMix);
+await page.keyboard.press('Control+z');
+check('Ctrl+Z undoes', (await hashParam(page, 'l')) === afterMix);
+
+// ---------- locks ----------
+const chip = (role) => page.locator(`.desk .chip[aria-label="${role} pigment"]`);
+const lockBtn = (role) => chip(role).locator('button[aria-pressed]');
+await lockBtn('Primary').click();
+check('lock toggles on', (await lockBtn('Primary').getAttribute('aria-pressed')) === 'true');
+check('locked chip shows badge', (await chip('Primary').locator('.lock-badge').count()) === 1);
+const primaryHex = async () => (await hashParam(page, 'l')).slice(12, 18);
+const p0 = await primaryHex();
+await page.keyboard.press('Space'); // focus is still on the lock button (mouse click)
+await sleep(100);
+check('Space after clicking lock mixes and keeps the lock', (await lockBtn('Primary').getAttribute('aria-pressed')) === 'true');
+check('locked primary survives mix', (await primaryHex()) === p0);
+const other = (await hashParam(page, 'l')).slice(18);
+await mixBtn.click();
+check('unlocked pigments still change', (await hashParam(page, 'l')).slice(18) !== other);
+await setBtn('Single').click();
+check('Single + locked primary disables Mix', await mixBtn.isDisabled());
+check('…and explains why', (await page.locator('.mix-hint.stuck').count()) === 1);
+await lockBtn('Primary').click();
+check('unlock re-enables Mix', !(await mixBtn.isDisabled()));
+await setBtn('Trio').click();
+// keyboard users: Tab onto a lock, Space must toggle it (not mix)
+await lockBtn('Accent').focus();
+await page.keyboard.press('Shift+Tab');
+await page.keyboard.press('Tab');
+const lBeforeKb = await hashParam(page, 'l');
+await page.keyboard.press('Space');
+check('keyboard-focused lock: Space toggles it', (await lockBtn('Accent').getAttribute('aria-pressed')) === 'true' && (await hashParam(page, 'l')) === lBeforeKb);
+await page.keyboard.press('Space');
+
+// ---------- chip editor ----------
+await chip('Accent').locator('.face').click();
+const editor = chip('Accent').locator('.editor');
+check('chip opens OKLCH editor', (await editor.count()) === 1);
+const accentBefore = (await hashParam(page, 'l')).slice(24, 30);
+const slider = editor.locator('input[type=range]').first();
+await slider.focus();
+for (let i = 0; i < 25; i++) await page.keyboard.press('ArrowRight');
+await sleep(100);
+check('L slider changes accent', (await hashParam(page, 'l')).slice(24, 30) !== accentBefore);
+const hex = editor.locator('.hex input');
+await hex.fill('2f3fd0');
+await hex.press('Enter');
+await sleep(100);
+check('hex input sets colour', (await hashParam(page, 'l')).slice(24, 30) === '2f3fd0');
+await hex.fill('zzz');
+check('invalid hex flagged', (await hex.getAttribute('aria-invalid')) === 'true');
+await hex.press('Escape');
+check('invalid hex discarded', (await hashParam(page, 'l')).slice(24, 30) === '2f3fd0');
+// chroma to max → out of sRGB note
+const cSlider = editor.locator('input[type=range]').nth(1);
+await cSlider.focus();
+await page.keyboard.press('End');
+await sleep(100);
+check('out-of-gamut note shows', (await editor.locator('.note').count()) === 1);
+await page.keyboard.press('Control+z');
+
+// follow / set by hand
+await chip('Secondary').locator('button', { hasText: 'Follow' }).click();
+check('Follow makes secondary derived', (await chip('Secondary').getAttribute('class')).includes('derived'));
+await chip('Secondary').locator('button', { hasText: 'Set by hand' }).click();
+check('Set by hand takes it back', !(await chip('Secondary').getAttribute('class')).includes('derived'));
+
+// ---------- trace ----------
+await chip('Primary').locator('.face').hover();
+await sleep(500);
+const spots = await page.locator('.pv .is-spot').count();
+check('hovering a chip traces its uses', spots > 3, `${spots} elements`);
+await page.mouse.move(10, 400);
+await sleep(100);
+check('trace clears on leave', (await page.locator('.pv .is-spot').count()) === 0);
+
+// ---------- themes ----------
+const themeBtn = (label) => page.locator(`header.top [aria-label="Preview theme"] button`, { hasText: label });
+await themeBtn('Dark').click();
+check('dark theme applies to app', (await page.evaluate(() => document.documentElement.dataset.ui)) === 'dark');
+check('dark wordmark swaps in', await page.evaluate(() => getComputedStyle(document.querySelector('.logo-dark')).display !== 'none' && getComputedStyle(document.querySelector('.logo-light')).display === 'none'));
+check('preview uses dark tokens', (await page.evaluate(() => document.querySelector('.pv').dataset.scheme)) === 'dark');
+await page.screenshot({ path: `${OUT}/theme-dark.png` });
+await themeBtn('Split').click();
+await sleep(200);
+check('split shows two pages + wipe', (await page.locator('.pv').count()) === 2 && (await page.locator('.wipe .knob').count()) === 1);
+const knob = page.locator('.wipe .knob');
+const kb = await knob.boundingBox();
+await page.mouse.move(kb.x + kb.width / 2, kb.y + kb.height / 2);
+await page.mouse.down();
+await page.mouse.move(kb.x - 200, kb.y + kb.height / 2, { steps: 5 });
+await page.mouse.up();
+const clip = await page.evaluate(() => document.querySelector('.stage .layer').style.clipPath);
+check('dragging the wipe moves the split', clip && !clip.includes('50%'), clip);
+await knob.focus();
+await page.keyboard.press('End');
+check('wipe works with keyboard', (await knob.getAttribute('aria-valuenow')) === '97');
+check('editing toggle appears in split', (await page.locator('.desk [aria-label^="Which theme"]').count()) === 1);
+await page.screenshot({ path: `${OUT}/theme-split.png` });
+await page.mouse.click(300, 600);
+await page.keyboard.press('s');
+check('S leaves split', (await page.locator('.pv').count()) === 1);
+await page.keyboard.press('d');
+check('D toggles theme', (await page.evaluate(() => document.documentElement.dataset.ui)) === 'light');
+
+// ---------- vision ----------
+for (const v of ['protan', 'deutan', 'tritan', 'achroma']) {
+  await page.selectOption('.vision select', v);
+  const f = await page.evaluate(() => document.querySelector('.stage').style.filter);
+  check(`vision ${v}`, f.includes(`cv-${v}`) && (await page.locator('.vision-flag').count()) === 1, f);
+}
+await page.screenshot({ path: `${OUT}/vision-achroma.png` });
+await page.locator('.vision-flag button').click();
+check('vision strip turns it off', (await page.evaluate(() => document.querySelector('.stage').style.filter)) === '');
+await page.selectOption('.vision select', 'achroma');
+await page.selectOption('.vision select', 'none');
+
+// ---------- legibility ----------
+await chip('Text').locator('.face').click();
+const textHex = chip('Text').locator('.hex input');
+await textHex.fill('d8d4cf');
+await textHex.press('Enter');
+await sleep(150);
+const fixBtn = page.locator('.desk button.fix').first();
+check('bad text colour flags a problem with Fix', (await fixBtn.count()) > 0);
+await fixBtn.click();
+await sleep(150);
+check('Fix restores legibility', (await page.locator('.desk button.fix').count()) === 0);
+await page.locator('.desk button.more').click();
+check('show all pairs lists 12', (await page.locator('section[aria-labelledby=h-legibility] ul li').count()) === 12);
+
+// ---------- balance ----------
+const bal = await page.locator('section[aria-labelledby=h-balance] .legend li').allTextContents();
+check('balance shows coverage', bal.length >= 4, bal.join(' | '));
+
+// ---------- library ----------
+await page.locator('.desk button', { hasText: 'Library' }).click();
+check('library opens', await page.locator('dialog[aria-labelledby=library-title]').isVisible());
+const lBefore = await hashParam(page, 'l');
+await page.locator('dialog[aria-labelledby=library-title] .card').nth(5).click();
+await sleep(150);
+check('picking a preset applies it and closes', (await hashParam(page, 'l')) !== lBefore && !(await page.locator('dialog[aria-labelledby=library-title]').isVisible()));
+await page.locator('.desk button', { hasText: 'Library' }).click();
+await page.locator('dialog[aria-labelledby=library-title] [role=radio]', { hasText: 'Your palettes' }).click();
+const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('carmine:saved') ?? '[]'));
+const savedBefore = (await stored()).length;
+await page.fill('#save-name', 'E2E test palette');
+await page.locator('dialog[aria-labelledby=library-title] button[type=submit]').click();
+await sleep(300);
+check('save adds to Your palettes', (await page.locator('dialog .saved').count()) === savedBefore + 1);
+const mine = await stored();
+check('saved to this browser', mine[0]?.name === 'E2E test palette' && mine[0].light && mine[0].dark);
+await page.locator('dialog .saved .remove').first().click();
+check('remove shows undo toast', await page.locator('.toast', { hasText: 'Removed' }).isVisible());
+await page.locator('.toast button', { hasText: 'Undo' }).click();
+check('undo brings it back', (await page.locator('dialog .saved').count()) === savedBefore + 1 && (await stored()).length === savedBefore + 1);
+await page.locator('dialog .saved .remove').first().click();
+check('remove persists', (await stored()).length === savedBefore);
+await page.reload({ waitUntil: 'networkidle' });
+check('saved list survives reload', (await stored()).length === savedBefore);
+await page.keyboard.press('Escape');
+
+// ---------- prompt / export ----------
+await page.locator('header.top button.copy').click();
+await sleep(200);
+const clip1 = await page.evaluate(() => navigator.clipboard.readText());
+check('Prompt copies markdown brief', clip1.startsWith('# Colour system') && clip1.includes('--c-primary-solid'), clip1.slice(0, 40));
+await page.locator('header.top button', { hasText: 'Export' }).click();
+const dlg = page.locator('dialog[aria-labelledby=export-title]');
+check('export opens', await dlg.isVisible());
+for (const [label, needle] of [
+  ['AI prompt', '# Colour system'],
+  ['CSS', ':root {'],
+  ['Tailwind', '@theme inline'],
+  ['shadcn', '--primary-foreground'],
+  ['JSON', '"$type": "color"'],
+]) {
+  await dlg.locator('[role=radio]', { hasText: label }).click();
+  const txt = await dlg.locator('pre').textContent();
+  check(`export ${label}`, txt.includes(needle));
+}
+const [download] = await Promise.all([page.waitForEvent('download'), dlg.locator('button', { hasText: 'Download' }).click()]);
+check('download works', download.suggestedFilename() === 'carmine.tokens.json', download.suggestedFilename());
+await dlg.locator('button', { hasText: 'Copy share link' }).click();
+await sleep(150);
+check('share link copied', (await page.evaluate(() => navigator.clipboard.readText())).includes('#t='));
+await page.keyboard.press('Escape');
+
+// ---------- share link restores state ----------
+const url = page.url();
+const p2 = await ctx.newPage();
+await p2.goto(url, { waitUntil: 'networkidle' });
+check('share link restores palette', (await p2.evaluate(() => location.hash)) === new URL(url).hash);
+await p2.close();
+
+// ---------- hide desk ----------
+await page.locator('.desk button.hide').click();
+check('desk hides to slim strip', (await page.locator('.mini').count()) === 1);
+const pvW = await page.evaluate(() => document.querySelector('.pv').getBoundingClientRect().width);
+check('preview gets the width', pvW > 1300, `${pvW}px`);
+await page.locator('.mini .drop').nth(4).click();
+check('strip drop reopens desk on that chip', (await page.locator('.desk .chip[aria-label="Accent pigment"].open').count()) === 1);
+await page.mouse.click(300, 600);
+await page.keyboard.press('p');
+check('P hides desk', (await page.locator('.mini').count()) === 1);
+await page.reload({ waitUntil: 'networkidle' });
+check('hidden desk persists after reload', (await page.locator('.mini').count()) === 1);
+await page.keyboard.press('p');
+
+
+// ---------- intermediate window widths ----------
+for (const w of [1024, 1280, 1366]) {
+  const c = await browser.newContext({ viewport: { width: w, height: 800 } });
+  const pg = await c.newPage();
+  await pg.goto(BASE + '/', { waitUntil: 'networkidle' });
+  const info = await pg.evaluate(() => {
+    const top = document.querySelector('header.top');
+    const overflowing = [...top.querySelectorAll('button, select, a')].some((el) => el.getBoundingClientRect().right > innerWidth + 1);
+    return { h: top.getBoundingClientRect().height, overflowing, page: document.documentElement.scrollWidth > innerWidth + 1 };
+  });
+  check(`window ${w}px: top bar fits`, info.h <= 60 && !info.overflowing && !info.page, JSON.stringify(info));
+  await pg.screenshot({ path: `${OUT}/win-${w}.png` });
+  await c.close();
+}
+
+// ---------- mobile ----------
+const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const mp = await m.newPage();
+mp.on('pageerror', (e) => errors.push('mobile pageerror: ' + e.message));
+await mp.goto(BASE + '/', { waitUntil: 'networkidle' });
+const mo = await mp.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+check('mobile: no horizontal scroll', !mo);
+await mp.screenshot({ path: `${OUT}/mobile-home.png` });
+await mp.locator('.sheet-toggle').tap();
+await sleep(400);
+check('mobile: pigments sheet opens', await mp.locator('.rail.open .desk').isVisible());
+await mp.screenshot({ path: `${OUT}/mobile-sheet.png` });
+await mp.locator('.sheet-toggle').tap();
+await sleep(400);
+for (const t of ['banking', 'docs', 'shop', 'magazine']) {
+  await mp.selectOption('label[title="Sample site"] select', t);
+  await sleep(200);
+  const o = await mp.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  check(`mobile: ${t} fits`, !o);
+}
+await mp.screenshot({ path: `${OUT}/mobile-magazine.png`, fullPage: false });
+await m.close();
+
+const statics = await page.evaluate(async () => ({
+  manifest: (await fetch('/manifest.webmanifest')).status,
+  icon: (await fetch('/icons/icon-192.png')).status,
+  noApi: (await fetch('/api/saved')).headers.get('content-type')?.includes('json') !== true,
+}));
+check('static assets served, no API needed', statics.manifest === 200 && statics.icon === 200 && statics.noApi, JSON.stringify(statics));
+check('no console errors', errors.length === 0, errors.slice(0, 5).join(' || '));
+await browser.close();
+
+const failed = results.filter((r) => !r.ok);
+console.log(`\n${results.length - failed.length}/${results.length} passed`);
+if (failed.length) {
+  console.log('FAILED:');
+  for (const f of failed) console.log(' -', f.name, f.detail);
+  process.exit(1);
+}

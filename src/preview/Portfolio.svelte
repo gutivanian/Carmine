@@ -1,0 +1,231 @@
+<script lang="ts">
+  import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+  import Art from './Art.svelte';
+
+  const projects = [
+    { art: 'work-grid', name: 'Tessel', role: 'Product design, 2025', blurb: 'A tile-ordering tool for architects. Cut quote time from a week to an afternoon.' },
+    { art: 'work-wave', name: 'Field Notes Radio', role: 'Brand and app, 2024', blurb: 'Identity and listening app for a community station run by forty volunteers.' },
+    { art: 'work-arch', name: 'Ferrow Hotels', role: 'Booking flow, 2024', blurb: 'Rebuilt the booking flow for four independent hotels on one shared system.' },
+  ] as const;
+
+  const career = [
+    ['2023 —', 'Independent', 'Product and brand design for small companies'],
+    ['2019 — 2023', 'Lead designer, Okapi', 'Grew the design team from two to nine'],
+    ['2016 — 2019', 'Designer, Brightwater', 'Design system and marketing site'],
+  ];
+</script>
+
+<div class="site">
+  <nav class="nav" aria-label="Sample site">
+    <span class="name">Aiko Tanaka</span>
+    <span class="links small"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></span>
+  </nav>
+
+  <header class="hero" data-role="background">
+    <span class="badge success"><span class="pulse" aria-hidden="true"></span>Available from November</span>
+    <h1>I design calm software for <span class="hl" data-role="primary">busy people</span>.</h1>
+    <p class="lede">Product designer in Osaka. Ten years of making tools that get out of the way — booking systems, internal dashboards and the odd brand.</p>
+  </header>
+
+  <section class="work" id="work" aria-label="Selected projects">
+    {#each projects as p, i (p.name)}
+      <article class="project" class:flip={i % 2 === 1}>
+        <a href="#work" class="thumb"><Art kind={p.art} label="Artwork for {p.name}" /></a>
+        <div class="copy">
+          <p class="small muted">{p.role}</p>
+          <h2><a href="#work">{p.name}<ArrowUpRight size={22} strokeWidth={1.75} /></a></h2>
+          <p>{p.blurb}</p>
+          <span class="badge secondary">Case study</span>
+        </div>
+      </article>
+    {/each}
+  </section>
+
+  <section class="about" id="about" data-role="background">
+    <div>
+      <h2>About</h2>
+      <p>
+        I start every project by sitting next to the people who’ll use the thing. Most of my best ideas come from watching
+        someone work around a tool they don’t like. I write front-end code too, which helps the handover.
+      </p>
+    </div>
+    <ul class="career">
+      {#each career as [when, what, note] (when)}
+        <li>
+          <span class="when small muted">{when}</span>
+          <span><strong>{what}</strong><span class="muted small">{note}</span></span>
+        </li>
+      {/each}
+    </ul>
+  </section>
+
+  <section class="contact" id="contact">
+    <h2>Have something in mind?</h2>
+    <p><a href="#contact" class="mail">aiko@tanaka.design</a></p>
+    <div class="cta">
+      <button type="button" class="pbtn primary">Book an intro call</button>
+      <button type="button" class="pbtn accent">Download CV</button>
+    </div>
+  </section>
+</div>
+
+<style>
+  .site {
+    --gutter: clamp(18px, 6cqi, 96px);
+  }
+  .small {
+    font-size: 13px;
+  }
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px var(--gutter);
+  }
+  .name {
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .links {
+    display: flex;
+    gap: 20px;
+  }
+  .links a {
+    color: var(--c-fg);
+    text-decoration: none;
+  }
+
+  .hero {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+    padding: clamp(40px, 8cqi, 128px) var(--gutter) clamp(40px, 6cqi, 88px);
+  }
+  .pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+  h1 {
+    font-size: clamp(38px, 6.6cqi, 92px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    max-width: 14ch;
+  }
+  .hl {
+    color: var(--c-primary-text);
+  }
+  .lede {
+    max-width: 52ch;
+    font-size: 18px;
+    color: var(--c-muted);
+  }
+
+  .work {
+    display: grid;
+    gap: clamp(40px, 6cqi, 88px);
+    padding: 0 var(--gutter) clamp(48px, 7cqi, 104px);
+  }
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(20px, 4cqi, 56px);
+    align-items: center;
+  }
+  .project.flip .thumb {
+    order: 2;
+  }
+  .thumb {
+    display: block;
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 16 / 11;
+  }
+  .thumb :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .copy {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .copy h2 {
+    font-size: clamp(26px, 3.4cqi, 40px);
+  }
+  .copy h2 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--c-fg);
+    text-decoration: none;
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(24px, 5cqi, 72px);
+    padding: clamp(40px, 6cqi, 88px) var(--gutter);
+    background: var(--c-surface);
+  }
+  .about h2 {
+    font-size: 30px;
+    margin-bottom: 14px;
+  }
+  .about p {
+    max-width: 52ch;
+    font-size: 16px;
+  }
+  .career {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .career li {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--c-border-strong);
+  }
+  .career li > span:last-child {
+    display: grid;
+  }
+
+  .contact {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    padding: clamp(48px, 8cqi, 120px) var(--gutter);
+  }
+  .contact h2 {
+    font-size: clamp(30px, 5cqi, 64px);
+    letter-spacing: -0.035em;
+  }
+  .mail {
+    font-family: var(--pv-display);
+    font-size: clamp(22px, 3cqi, 34px);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @container (max-width: 760px) {
+    .project,
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .project.flip .thumb {
+      order: 0;
+    }
+  }
+  @container (max-width: 480px) {
+    .career li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+  }
+</style>

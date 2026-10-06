@@ -1,0 +1,444 @@
+<script lang="ts">
+  import Clock from '@lucide/svelte/icons/clock';
+  import MapPin from '@lucide/svelte/icons/map-pin';
+  import Art from './Art.svelte';
+
+  const MENU = {
+    Small: [
+      { name: 'Charred leeks', note: 'hazelnut, brown butter, sorrel', price: 14, tags: ['V'] },
+      { name: 'Smoked mackerel', note: 'pickled cucumber, rye crumb', price: 16, tags: [] },
+      { name: 'Fire-roasted carrots', note: 'whipped feta, dukkah, honey', price: 13, tags: ['V', 'GF'] },
+    ],
+    Large: [
+      { name: 'Lamb shoulder', note: 'slow coals, white beans, salsa verde', price: 34, tags: ['GF'] },
+      { name: 'Whole flounder', note: 'brown shrimp, capers, lemon', price: 31, tags: ['GF'] },
+      { name: 'Wild mushroom orzo', note: 'aged parmesan, thyme', price: 24, tags: ['V'] },
+    ],
+    Sweet: [
+      { name: 'Burnt honey tart', note: 'crème fraîche', price: 10, tags: ['V'] },
+      { name: 'Rhubarb and ginger', note: 'oat crumble, custard', price: 9, tags: ['V'] },
+    ],
+  } as const;
+  type Course = keyof typeof MENU;
+
+  let course = $state<Course>('Small');
+  let guests = $state(2);
+  let time = $state('19:30');
+  const TIMES = [
+    ['18:00', true],
+    ['18:30', true],
+    ['19:00', false],
+    ['19:30', true],
+    ['20:00', true],
+    ['20:30', false],
+    ['21:00', true],
+  ] as const;
+</script>
+
+<div class="site">
+  <nav class="nav" aria-label="Sample site">
+    <span class="logo">Saltbush</span>
+    <ul>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#book">Private dining</a></li>
+      <li><a href="#visit">Visit</a></li>
+    </ul>
+    <button type="button" class="pbtn primary sm">Book a table</button>
+  </nav>
+
+  <header class="hero" data-role="background">
+    <div class="hero-copy">
+      <h1>Cooked over open fire, served to share.</h1>
+      <p class="lede">A small kitchen on the harbour wall. The menu follows what the boats and the farms bring in, so it changes most days.</p>
+      <div class="facts small">
+        <span><Clock size={15} strokeWidth={1.75} /> Wed–Sun · 17:30 till late</span>
+        <span><MapPin size={15} strokeWidth={1.75} /> 4 Quay Steps</span>
+      </div>
+      <div class="cta">
+        <button type="button" class="pbtn primary">Reserve</button>
+        <button type="button" class="pbtn ghost">See tonight’s menu</button>
+      </div>
+    </div>
+    <div class="plates" aria-hidden="true">
+      <div class="plate p1"><Art kind="plate" label="" /></div>
+      <div class="plate p2"><Art kind="bowl" label="" /></div>
+    </div>
+  </header>
+
+  <section class="menu" id="menu">
+    <div class="menu-head">
+      <h2>Tonight</h2>
+      <div class="courses" role="tablist" aria-label="Courses">
+        {#each Object.keys(MENU) as Course[] as c (c)}
+          <button type="button" role="tab" aria-selected={course === c} class:on={course === c} onclick={() => (course = c)}>{c}</button>
+        {/each}
+      </div>
+    </div>
+    <ul class="dishes">
+      {#each MENU[course] as d (d.name)}
+        <li>
+          <div class="dish-line">
+            <h3>{d.name}</h3>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="price num">£{d.price}</span>
+          </div>
+          <p class="muted">{d.note}</p>
+          {#if d.tags.length}
+            <span class="tags">{#each d.tags as t (t)}<span class="badge {t === 'V' ? 'success' : 'info'}">{t === 'V' ? 'Vegetarian' : 'Gluten-free'}</span>{/each}</span>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+    <p class="note small muted">Tell us about allergies when you book — most dishes can be adapted.</p>
+  </section>
+
+  <section class="book" id="book" data-role="background">
+    <div>
+      <h2>Book a table</h2>
+      <p class="muted">We hold a few tables each night for walk-ins.</p>
+    </div>
+    <form onsubmit={(e) => e.preventDefault()}>
+      <div class="row">
+        <label class="field">Date <input class="input" type="text" value="Friday 17 October" /></label>
+        <label class="field">
+          Guests
+          <select class="input" bind:value={guests}>
+            {#each [1, 2, 3, 4, 5, 6] as n (n)}<option value={n}>{n} {n === 1 ? 'guest' : 'guests'}</option>{/each}
+          </select>
+        </label>
+      </div>
+      <fieldset>
+        <legend>Time</legend>
+        <div class="times">
+          {#each TIMES as [t, free] (t)}
+            <button type="button" class="time" class:on={time === t} disabled={!free} aria-pressed={time === t} onclick={() => (time = t)}>{t}</button>
+          {/each}
+        </div>
+      </fieldset>
+      <div class="confirm">
+        <span class="small">{guests} {guests === 1 ? 'guest' : 'guests'} at <strong>{time}</strong></span>
+        <button type="submit" class="pbtn primary">Confirm booking</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="visit" id="visit">
+    <div>
+      <h2>Finding us</h2>
+      <p class="muted">At the end of the harbour wall, past the lifeboat station. Street parking after 6pm.</p>
+    </div>
+    <table>
+      <tbody>
+        <tr><th scope="row">Wednesday – Thursday</th><td class="num">17:30 – 22:00</td></tr>
+        <tr><th scope="row">Friday – Saturday</th><td class="num">17:30 – 23:00</td></tr>
+        <tr><th scope="row">Sunday lunch</th><td class="num">12:00 – 16:00</td></tr>
+        <tr><th scope="row">Monday – Tuesday</th><td><span class="badge">Closed</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="foot small">
+    <span class="logo">Saltbush</span>
+    <span class="muted">4 Quay Steps · hello@saltbush.kitchen</span>
+  </footer>
+</div>
+
+<style>
+  .site {
+    --gutter: clamp(18px, 5cqi, 72px);
+  }
+  .small {
+    font-size: 13px;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 18px var(--gutter);
+  }
+  .logo {
+    font-family: var(--pv-display);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .nav ul {
+    display: flex;
+    gap: 22px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+  .nav a {
+    color: var(--c-fg);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(24px, 5cqi, 72px);
+    align-items: center;
+    padding: clamp(32px, 6cqi, 88px) var(--gutter);
+    background: var(--c-surface);
+  }
+  .hero-copy {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+  }
+  h1 {
+    font-size: clamp(36px, 5.6cqi, 70px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    max-width: 12ch;
+  }
+  .lede {
+    max-width: 44ch;
+    font-size: 17px;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    color: var(--c-muted);
+  }
+  .facts span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .facts :global(svg) {
+    color: var(--c-primary-text);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .plates {
+    position: relative;
+    aspect-ratio: 1 / 0.85;
+  }
+  .plate {
+    position: absolute;
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: 0 0 0 10px var(--c-bg);
+  }
+  .p1 {
+    width: 72%;
+    aspect-ratio: 1;
+    top: 0;
+    left: 0;
+  }
+  .p2 {
+    width: 50%;
+    aspect-ratio: 1;
+    right: 0;
+    bottom: 0;
+  }
+  .plate :global(svg) {
+    width: 100%;
+    height: 100%;
+    transform: scale(1.35);
+  }
+
+  .menu,
+  .visit {
+    padding: clamp(40px, 6cqi, 80px) var(--gutter);
+  }
+  .menu-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  h2 {
+    font-size: clamp(28px, 3.6cqi, 42px);
+  }
+  .courses {
+    display: flex;
+    gap: 4px;
+  }
+  .courses button {
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid var(--c-border-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--c-fg);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .courses button.on {
+    background: var(--c-secondary-solid);
+    border-color: var(--c-secondary-solid);
+    color: var(--c-secondary-fg);
+  }
+  .dishes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 48px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dishes li {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+  }
+  .dish-line {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+  }
+  .dish-line h3 {
+    font-size: 20px;
+  }
+  .leader {
+    flex: 1;
+    border-bottom: 2px dotted var(--c-border-strong);
+    transform: translateY(-4px);
+  }
+  .price {
+    font-weight: 600;
+  }
+  .tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .note {
+    margin-top: 24px;
+  }
+
+  .book {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(24px, 5cqi, 64px);
+    padding: clamp(40px, 6cqi, 80px) var(--gutter);
+    border-block: 1px solid var(--c-border);
+  }
+  form {
+    display: grid;
+    gap: 18px;
+    padding: 24px;
+    border-radius: 14px;
+    background: var(--c-surface);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 550;
+  }
+  .times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .time {
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--c-border-strong);
+    border-radius: 8px;
+    background: var(--c-bg);
+    color: var(--c-fg);
+    font: inherit;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .time.on {
+    background: var(--c-primary-solid);
+    border-color: var(--c-primary-solid);
+    color: var(--c-primary-fg);
+  }
+  .time:disabled {
+    color: var(--c-muted);
+    border-style: dashed;
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+  .confirm {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .visit {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(24px, 5cqi, 64px);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  th,
+  td {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--c-border);
+    text-align: left;
+    font-weight: 400;
+  }
+  td {
+    text-align: right;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 18px;
+    padding: 24px var(--gutter) 28px;
+    background: var(--c-surface);
+  }
+  .foot .logo {
+    font-size: 18px;
+  }
+
+  @container (max-width: 860px) {
+    .hero,
+    .book,
+    .visit {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .plates {
+      max-width: 420px;
+    }
+    .dishes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @container (max-width: 560px) {
+    .nav ul {
+      display: none;
+    }
+    .nav .pbtn {
+      margin-left: auto;
+    }
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

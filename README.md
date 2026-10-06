@@ -1,0 +1,77 @@
+# Carmine
+
+A palette studio built around a pigment desk. Mix one to nine pigments, tune each in OKLCH, and judge them on ten real sample sites — product landing, design studio, conference, restaurant, shop, magazine, developer docs, portfolio, admin dashboard and banking app — at any screen size, in light, dark, or both at once with a draggable wipe. Every derived colour is checked against WCAG 2 and APCA, the preview can simulate colour-vision deficiencies, and a live *Balance* meter shows how much of the screen each colour actually covers.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5224
+```
+
+Carmine is a fully static app — no server, no database. Everything (palette maths, contrast checks, exports, saved palettes) runs in the browser.
+
+```bash
+npm run build      # writes dist/
+npm run preview    # serves dist/ on http://localhost:3005
+```
+
+`npm run check` runs `svelte-check` and `tsc`. `npm run icons` rebuilds `public/icons/` from the PNGs in `brand/`: favicon, touch and manifest icons from `Carmine_Icon.png`, and the top-bar wordmark (plus a dark-UI variant with pale text) from `Carmine_Icon_With_Text.png`.
+
+## Deploying
+
+Upload `dist/` to any static host — Cloudflare Pages, Netlify, Vercel, GitHub Pages, S3, or plain nginx. All state lives in the URL hash, so no rewrites or SPA fallback are needed.
+
+- **Headers.** `public/_headers` (copied into `dist/`) sets a CSP, the usual security headers, immutable caching for `/assets/*` and `no-cache` for `index.html`. Cloudflare Pages and Netlify read it as-is; on other hosts, set the same headers in their config (for nginx, `add_header` in the `server` block).
+- **Saved palettes** are kept in each visitor's `localStorage` (up to 100). They don't sync between browsers or devices and are gone if the visitor clears site data — the Library says so.
+
+## Testing
+
+```bash
+npx playwright install chromium                  # once per machine
+npm run build && npm run preview                 # in one terminal
+npm run test:e2e                                 # in another (BASE=… to test a deployed URL)
+```
+
+The end-to-end suite drives every feature in Chromium — all ten templates, all eight screen sizes, the four pigment sets, Mix / locks / undo, the OKLCH editor, light / dark / split, vision filters, legibility fixes, balance, library save / undo-delete / reload, prompt and every export format, share links, the hidden desk and a 390 px phone — and writes screenshots to `test-results/`.
+
+## What it does
+
+| | |
+| --- | --- |
+| **Pigment desk** | The right-hand rail holds a paint chip per role, named by hue (“Deep Carmine”, “Pale Amber”) with its OKLCH values. Click a chip for the OKLCH editor: L / C / H sliders on live gradient tracks, a hex field, out-of-gamut warning and contrast against the background. Hovering a chip traces where it's used on the page. |
+| **Sample site** | Dropdown of ten templates grouped as Marketing, Commerce, Content and Apps. |
+| **Screen size** | Fit to window, or a real width — desktop 1440, laptop 1280, tablet 1024/768, phone 430/390/360. Wider frames are scaled down to fit and say so. |
+| **Hide the desk** | The panel button (or `P`) folds the desk into a slim strip of pigment drops, so the preview gets the full width. Click a drop to jump straight back into its editor. |
+| **Single / Pair / Trio / Full** | *Single*: primary only, the rest is mixed from it. *Pair*: background, text, primary, accent. *Trio*: all five. *Full*: plus success, warning, error, info. Any derived chip can be taken over with *Set by hand*, and secondary/accent can be handed back with *Follow*. |
+| **Mix** | The Mix button in the top bar (or `Space`) re-rolls unlocked pigments using a mixing rule (neighbours, opposites, split, triangle, one hue, or surprise me). |
+| **Light / Dark / Split** | Each theme has its own pigments; light edits carry to dark until you edit dark by hand. *Split* shows both with a draggable wipe (`S`); `D` flips the theme you're editing. |
+| **Vision** | Simulates protanopia, deuteranopia, tritanopia and greyscale across the whole preview. |
+| **Legibility** | Every text and UI pair with its WCAG ratio and APCA Lc, problems first, with *Fix* for your own text colour. |
+| **Balance** | Samples what's on screen and shows the split between neutrals, primary, secondary, accent and status — with a nudge when colour takes over. |
+| **Library** | 16 curated palettes plus *Your palettes*, saved in this browser. |
+| **Prompt / Export** | *Prompt* copies a Markdown brief for your AI tool (pigment table, tokens, where each token goes, constraints, verified contrast). *Export* adds CSS, Tailwind v4, shadcn/ui and design-token JSON. |
+| **Share** | The URL hash holds everything: `#t=product&v=split&set=trio&l=<30 hex>&d=<30 hex>&h=analogous&n=6`. |
+
+### How tokens are built
+
+Roles (`background`, `text`, `primary`, …) become 31 tokens per scheme: `bg`, `surface`, `raised`, `fg`, `muted`, `border`, `border-strong`, `ring`, and for each of primary / secondary / accent a raw colour plus `-solid`, `-fg`, `-hover`, `-text`, and a text + `-soft` background pair for each status colour.
+
+All maths is in OKLCH. When a pair misses its target, the foreground's lightness moves (hue and chroma kept, chroma only reduced to stay in sRGB) until it passes:
+
+- text and button labels: WCAG 4.5:1 **and** APCA Lc 60
+- input borders and focus rings: WCAG 3:1 and APCA Lc 30
+
+Button labels pick whichever of near-white or near-black needs the smaller shift, so buttons stay as close to the colour you chose as possible.
+
+## Layout
+
+```
+shared/   colour maths, palette model, exporters, presets, URL codec
+src/      Svelte 5 app (runes); src/preview/ holds the ten sample sites and the split/vision stage
+public/   icons, manifest and host headers, copied into dist/ as-is
+brand/    source logos for `npm run icons`
+tests/    Playwright end-to-end suite
+```
+
+The app chrome uses its own `--ui-*` tokens (`src/styles/tokens.css`); the preview reads only the generated `--c-*` tokens, so nothing in the chrome leaks into what you're judging.

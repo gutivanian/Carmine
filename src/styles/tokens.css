@@ -1,0 +1,99 @@
+/* Hallmark · genre: modern-minimal · macrostructure: Workbench · theme: custom (carmine)
+ * vibe: "quiet instrument panel, the palette is the only colour"
+ * paper oklch(97.6% 0.004 25) · accent oklch(50% 0.19 22) carmine · Geist + Geist Mono, Fraunces wordmark
+ * axes: light / grotesk-sans / warm · enrichment: palette-driven SVG (Tier B) in the preview
+ * nav: N9 edge-aligned toolbar · footer: none (single-screen tool)
+ *
+ * App-chrome tokens only. The preview pane has its own --c-* tokens, generated live.
+ */
+:root {
+  --ui-paper: oklch(0.976 0.004 25);
+  --ui-paper-2: oklch(0.951 0.005 25);
+  --ui-paper-3: oklch(0.922 0.006 25);
+  --ui-rule: oklch(0.885 0.006 25);
+  --ui-rule-strong: oklch(0.6 0.008 25);
+  --ui-muted: oklch(0.47 0.01 25);
+  --ui-ink: oklch(0.205 0.012 25);
+  --ui-ink-2: oklch(0.32 0.012 25);
+  --ui-on-ink: oklch(0.976 0.004 25);
+  --ui-carmine: oklch(0.5 0.19 22);
+  --ui-carmine-soft: oklch(0.93 0.035 22);
+  --ui-focus: oklch(0.5 0.19 22);
+  --ui-ok: oklch(0.5 0.12 150);
+  --ui-warn: oklch(0.55 0.12 70);
+  --ui-bad: oklch(0.52 0.18 27);
+  --ui-ok-soft: oklch(0.94 0.045 150);
+  --ui-bad-soft: oklch(0.94 0.04 27);
+  --ui-scrim: oklch(0.2 0.012 25 / 0.42);
+  --ui-shadow: 0 1px 2px oklch(0.2 0.02 25 / 0.06), 0 8px 24px oklch(0.2 0.02 25 / 0.08);
+  --ui-shadow-sm: 0 1px 2px oklch(0.2 0.02 25 / 0.12);
+  --ui-shadow-dock: 0 24px 64px -16px oklch(0.15 0.02 25 / 0.35), 0 2px 6px oklch(0.15 0.02 25 / 0.1);
+  --ui-swatch-edge: oklch(0.2 0.01 25 / 0.16);
+  --ui-swatch-ink-dark: oklch(0.18 0.01 25);
+  --ui-swatch-ink-light: oklch(0.99 0.003 25);
+  --ui-hatch: oklch(0.2 0.01 25 / 0.14);
+
+  --font-ui: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-mark: 'Fraunces', ui-serif, Georgia, serif;
+
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.125rem;
+
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-short: 140ms;
+  --dur-med: 240ms;
+
+  --z-sticky: 10;
+  --z-dock: 30;
+  --z-dialog: 40;
+  --z-toast: 50;
+
+  color-scheme: light;
+}
+
+:root[data-ui='dark'] {
+  --ui-paper: oklch(0.172 0.006 25);
+  --ui-paper-2: oklch(0.207 0.007 25);
+  --ui-paper-3: oklch(0.243 0.008 25);
+  --ui-rule: oklch(0.29 0.008 25);
+  --ui-rule-strong: oklch(0.52 0.008 25);
+  --ui-muted: oklch(0.72 0.008 25);
+  --ui-ink: oklch(0.945 0.005 25);
+  --ui-ink-2: oklch(0.85 0.006 25);
+  --ui-on-ink: oklch(0.172 0.006 25);
+  --ui-carmine: oklch(0.68 0.17 22);
+  --ui-carmine-soft: oklch(0.3 0.06 22);
+  --ui-focus: oklch(0.72 0.16 22);
+  --ui-ok: oklch(0.74 0.13 150);
+  --ui-warn: oklch(0.8 0.12 75);
+  --ui-bad: oklch(0.72 0.16 27);
+  --ui-ok-soft: oklch(0.3 0.05 150);
+  --ui-bad-soft: oklch(0.3 0.06 27);
+  --ui-scrim: oklch(0.08 0.01 25 / 0.6);
+  --ui-shadow: 0 1px 2px oklch(0.05 0.01 25 / 0.4), 0 12px 32px oklch(0.05 0.01 25 / 0.45);
+  --ui-shadow-sm: 0 1px 2px oklch(0.05 0.01 25 / 0.5);
+  --ui-shadow-dock: 0 28px 72px -14px oklch(0.02 0.01 25 / 0.75), 0 2px 6px oklch(0.02 0.01 25 / 0.4);
+  --ui-swatch-edge: oklch(1 0 0 / 0.12);
+  --ui-hatch: oklch(1 0 0 / 0.12);
+  color-scheme: dark;
+}
