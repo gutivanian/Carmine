@@ -4,7 +4,7 @@
   import Download from '@lucide/svelte/icons/download';
   import Link from '@lucide/svelte/icons/link';
   import X from '@lucide/svelte/icons/x';
-  import { exportPalette, type Format } from '../../shared/export.ts';
+  import { exportPalette, FORMAT_INFO, FORMATS, type Format } from '../../shared/export.ts';
   import { copyText, download } from '../lib/clipboard.ts';
   import { studio } from '../lib/studio.svelte.ts';
   import { toasts } from '../lib/toast.svelte.ts';
@@ -18,22 +18,7 @@
   let copied = $state<'text' | 'link' | null>(null);
   let copiedTimer: ReturnType<typeof setTimeout>;
 
-  const FILES: Record<Format, [name: string, type: string]> = {
-    prompt: ['carmine-prompt.md', 'text/markdown'],
-    css: ['carmine.css', 'text/css'],
-    tailwind: ['carmine-tailwind.css', 'text/css'],
-    shadcn: ['carmine-shadcn.css', 'text/css'],
-    json: ['carmine.tokens.json', 'application/json'],
-  };
-
-  const DESCRIPTIONS: Record<Format, string> = {
-    prompt: 'Paste into Claude, ChatGPT, Cursor or v0 before asking for UI. It carries the tokens, how to use them and the contrast results.',
-    css: 'Custom properties for light and dark. Toggle with data-theme="dark" on <html>.',
-    tailwind: 'Tailwind v4: the variables plus an @theme block, so bg-primary-solid, text-muted and friends work.',
-    shadcn: 'shadcn/ui variables (background, primary, muted-foreground…) for light and .dark. Paste over the blocks in globals.css.',
-    json: 'W3C design-tokens format (hex values, OKLCH in $extensions) for Style Dictionary, Figma plugins and the like.',
-  };
-
+  const info = $derived(FORMAT_INFO[format]);
   const text = $derived(open ? exportPalette(studio.palette, format) : '');
 
   $effect(() => {
@@ -68,7 +53,7 @@
     <header>
       <div>
         <h2 id="export-title">Export palette</h2>
-        <p>{DESCRIPTIONS[format]}</p>
+        <p>{info.howTo}</p>
       </div>
       <button type="button" class="btn btn-icon" onclick={() => (open = false)}>
         <X strokeWidth={1.75} /><span class="sr-only">Close</span>
@@ -80,16 +65,10 @@
         label="Export format"
         value={format}
         onchange={(f) => (format = f)}
-        options={[
-          { value: 'prompt', label: 'AI prompt' },
-          { value: 'css', label: 'CSS' },
-          { value: 'tailwind', label: 'Tailwind' },
-          { value: 'shadcn', label: 'shadcn' },
-          { value: 'json', label: 'JSON' },
-        ]}
+        options={FORMATS.map((f) => ({ value: f, label: FORMAT_INFO[f].label }))}
       />
       <div class="actions">
-        <button type="button" class="btn" onclick={() => download(FILES[format][0], text, FILES[format][1])}>
+        <button type="button" class="btn" onclick={() => download(info.file, text, info.mime)}>
           <Download strokeWidth={1.75} />Download
         </button>
         <button type="button" class="btn btn-ink copy" onclick={() => copy('text')}>
@@ -100,7 +79,7 @@
 
     <!-- Focusable so keyboard users can scroll long output. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <pre tabindex="0" aria-label="{format} output"><code>{text}</code></pre>
+    <pre tabindex="0" aria-label="{info.label} output"><code>{text}</code></pre>
 
     <footer>
       <button type="button" class="btn" onclick={() => copy('link')}>
@@ -136,8 +115,8 @@
     }
   }
   .sheet {
-    display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    display: flex;
+    flex-direction: column;
     max-height: min(820px, calc(100dvh - 32px));
   }
   header {
@@ -158,6 +137,11 @@
     max-width: 62ch;
     font-size: var(--text-sm);
     color: var(--ui-muted);
+  }
+  header,
+  .bar,
+  footer {
+    flex-shrink: 0;
   }
   .bar {
     display: flex;
@@ -186,6 +170,7 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     min-height: 240px;
+    flex: 1 1 auto;
   }
   footer {
     display: flex;

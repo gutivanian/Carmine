@@ -2,6 +2,9 @@
   import type { Scheme } from '../../shared/palette.ts';
   import { studio } from '../lib/studio.svelte.ts';
   import Banking from './Banking.svelte';
+  import BiReport from './BiReport.svelte';
+  import Report from './Report.svelte';
+  import Slides from './Slides.svelte';
   import Docs from './Docs.svelte';
   import EventPage from './Event.svelte';
   import Magazine from './Magazine.svelte';
@@ -25,6 +28,9 @@
     portfolio: Portfolio,
     app: WebApp,
     banking: Banking,
+    slides: Slides,
+    bi: BiReport,
+    report: Report,
   };
   const Current = $derived(PAGES[studio.template]);
 
@@ -37,6 +43,10 @@
   data-scheme={scheme}
   data-role="background"
   bind:this={root}
+  onclickcapture={(e) => {
+    // Sample-site links are decoration: keep them from replacing the palette state in the URL hash.
+    if ((e.target as Element).closest('a[href^="#"]')) e.preventDefault();
+  }}
 >
   <Current />
 </div>

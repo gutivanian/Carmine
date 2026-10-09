@@ -1,6 +1,6 @@
 # Carmine
 
-A palette studio built around a pigment desk. Mix one to nine pigments, tune each in OKLCH, and judge them on ten real sample sites — product landing, design studio, conference, restaurant, shop, magazine, developer docs, portfolio, admin dashboard and banking app — at any screen size, in light, dark, or both at once with a draggable wipe. Every derived colour is checked against WCAG 2 and APCA, the preview can simulate colour-vision deficiencies, and a live *Balance* meter shows how much of the screen each colour actually covers.
+A palette studio built around a pigment desk. Mix one to nine pigments, tune each in OKLCH, and judge them on thirteen samples — product landing, design studio, conference, restaurant, shop, magazine, developer docs, portfolio, admin dashboard, banking app, a presentation deck, a BI dashboard and a report document — at any screen size, in light, dark, or both at once with a draggable wipe. Every derived colour is checked against WCAG 2 and APCA, the preview can simulate colour-vision deficiencies, and a live *Balance* meter shows how much of the screen each colour actually covers.
 
 ## Run it
 
@@ -33,14 +33,15 @@ npm run build && npm run preview                 # in one terminal
 npm run test:e2e                                 # in another (BASE=… to test a deployed URL)
 ```
 
-The end-to-end suite drives every feature in Chromium — all ten templates, all eight screen sizes, the four pigment sets, Mix / locks / undo, the OKLCH editor, light / dark / split, vision filters, legibility fixes, balance, library save / undo-delete / reload, prompt and every export format, share links, the hidden desk and a 390 px phone — and writes screenshots to `test-results/`.
+The end-to-end suite drives every feature in Chromium — all thirteen templates, all eight screen sizes, the four pigment sets, Mix / locks / undo, the OKLCH editor, light / dark / split, vision filters, legibility fixes, balance, library save / undo-delete / reload, prompt and every export format, chart-token painting, share links, the hidden desk and a 390 px phone — and writes screenshots to `test-results/`.
 
 ## What it does
 
 | | |
 | --- | --- |
 | **Pigment desk** | The right-hand rail holds a paint chip per role, named by hue (“Deep Carmine”, “Pale Amber”) with its OKLCH values. Click a chip for the OKLCH editor: L / C / H sliders on live gradient tracks, a hex field, out-of-gamut warning and contrast against the background. Hovering a chip traces where it's used on the page. |
-| **Sample site** | Dropdown of ten templates grouped as Marketing, Commerce, Content and Apps. |
+| **Sample site** | Dropdown of thirteen templates grouped as Marketing, Commerce, Content, Apps and Slides, BI & documents. |
+| **Chart colours** | An 8-colour categorical theme, a 7-step sequential and a 7-step diverging scale, mixed from your pigments per theme, so the deck, BI and report samples (and any chart you build) stay on-palette. Categorical slots stay in the lightness band, keep chroma ≥ 0.10, clear 3:1 on the card, and keep neighbours ΔE ≥ 8 under protan/deutan simulation and ≥ 15 for typical vision (OKLab ×100, Machado 2009). The desk shows the scales and the verdict. |
 | **Screen size** | Fit to window, or a real width — desktop 1440, laptop 1280, tablet 1024/768, phone 430/390/360. Wider frames are scaled down to fit and say so. |
 | **Hide the desk** | The panel button (or `P`) folds the desk into a slim strip of pigment drops, so the preview gets the full width. Click a drop to jump straight back into its editor. |
 | **Single / Pair / Trio / Full** | *Single*: primary only, the rest is mixed from it. *Pair*: background, text, primary, accent. *Trio*: all five. *Full*: plus success, warning, error, info. Any derived chip can be taken over with *Set by hand*, and secondary/accent can be handed back with *Follow*. |
@@ -50,7 +51,7 @@ The end-to-end suite drives every feature in Chromium — all ten templates, all
 | **Legibility** | Every text and UI pair with its WCAG ratio and APCA Lc, problems first, with *Fix* for your own text colour. |
 | **Balance** | Samples what's on screen and shows the split between neutrals, primary, secondary, accent and status — with a nudge when colour takes over. |
 | **Library** | 16 curated palettes plus *Your palettes*, saved in this browser. |
-| **Prompt / Export** | *Prompt* copies a Markdown brief for your AI tool (pigment table, tokens, where each token goes, constraints, verified contrast). *Export* adds CSS, Tailwind v4, shadcn/ui and design-token JSON. |
+| **Prompt / Export** | *Prompt* copies a Markdown brief for your AI tool (pigment table, tokens, where each token goes, chart colours, constraints, verified contrast). *Export* adds CSS, Tailwind v4, shadcn/ui and design-token JSON — chart colours included as `--c-cat-*`, `--c-seq-*`, `--c-div-*`. |
 | **Share** | The URL hash holds everything: `#t=product&v=split&set=trio&l=<30 hex>&d=<30 hex>&h=analogous&n=6`. |
 
 ### How tokens are built
@@ -67,7 +68,7 @@ Button labels pick whichever of near-white or near-black needs the smaller shift
 ## Layout
 
 ```
-shared/   colour maths, palette model, exporters, presets, URL codec
+shared/   colour maths, palette model, chart palettes (dataviz.ts), exporters, presets, URL codec
 src/      Svelte 5 app (runes); src/preview/ holds the ten sample sites and the split/vision stage
 public/   icons, manifest and host headers, copied into dist/ as-is
 brand/    source logos for `npm run icons`

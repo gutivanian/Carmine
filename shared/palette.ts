@@ -13,6 +13,7 @@ import {
   type ContrastTarget,
   type Oklch,
 } from './color.ts';
+import { buildDataPalette, type DataPalette } from './dataviz.ts';
 
 // ---------- roles ----------
 
@@ -318,12 +319,24 @@ export type Palette = {
   roles: Record<Scheme, Roles>;
   light: Tokens;
   dark: Tokens;
+  /** Chart colours (categorical / sequential / diverging) per scheme. */
+  data: Record<Scheme, DataPalette>;
 };
 
 export function buildPalette(input: PaletteInput): Palette {
-  const light = resolveRoles(input, 'light');
-  const dark = resolveRoles(input, 'dark');
-  return { input, roles: { light, dark }, light: buildTokens(light, 'light'), dark: buildTokens(dark, 'dark') };
+  const roles = { light: resolveRoles(input, 'light'), dark: resolveRoles(input, 'dark') };
+  const light = buildTokens(roles.light, 'light');
+  const dark = buildTokens(roles.dark, 'dark');
+  return {
+    input,
+    roles,
+    light,
+    dark,
+    data: {
+      light: buildDataPalette(roles.light, oklchToHex(light.surface), 'light'),
+      dark: buildDataPalette(roles.dark, oklchToHex(dark.surface), 'dark'),
+    },
+  };
 }
 
 // ---------- randomness ----------

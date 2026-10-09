@@ -1,10 +1,52 @@
-// Turns a built palette into copy-paste formats: an AI prompt, plain CSS, Tailwind v4, DTCG JSON.
+// Turns a built palette into copy-paste formats: an AI prompt, plain CSS, Tailwind v4, shadcn/ui, DTCG JSON.
 
 import { colorName, cssOklch, oklchToHex, round } from './color.ts';
+import type { DataPalette } from './dataviz.ts';
 import { runChecks, TOKEN_KEYS, type Palette, type Tokens } from './palette.ts';
 
 export const FORMATS = ['prompt', 'css', 'tailwind', 'shadcn', 'json'] as const;
 export type Format = (typeof FORMATS)[number];
+
+export type FormatInfo = {
+  label: string;
+  file: string;
+  mime: string;
+  /** Short "where does this go" line shown above the output. */
+  howTo: string;
+};
+
+export const FORMAT_INFO: Record<Format, FormatInfo> = {
+  prompt: {
+    label: 'AI prompt',
+    file: 'carmine-prompt.md',
+    mime: 'text/markdown',
+    howTo: 'Paste into Claude, ChatGPT, Cursor or v0 before asking for UI. It carries the tokens, how to use them, chart colours and the contrast results.',
+  },
+  css: {
+    label: 'CSS',
+    file: 'carmine.css',
+    mime: 'text/css',
+    howTo: 'Custom properties for light and dark, chart colours included. Toggle with data-theme="dark" on <html>.',
+  },
+  tailwind: {
+    label: 'Tailwind',
+    file: 'carmine-tailwind.css',
+    mime: 'text/css',
+    howTo: 'Tailwind v4: the variables plus an @theme block, so bg-primary-solid, text-muted and fill-cat-1 work.',
+  },
+  shadcn: {
+    label: 'shadcn',
+    file: 'carmine-shadcn.css',
+    mime: 'text/css',
+    howTo: 'shadcn/ui variables for :root and .dark — chart-1…5 are the categorical chart colours. Paste over globals.css.',
+  },
+  json: {
+    label: 'JSON',
+    file: 'carmine.tokens.json',
+    mime: 'application/json',
+    howTo: 'W3C design-tokens JSON (hex values, OKLCH in $extensions) for Style Dictionary, Figma plugins and the like.',
+  },
+};
 
 const ROLE_LABELS = [
   ['text', 'Text'],
@@ -18,83 +60,152 @@ const ROLE_LABELS = [
   ['info', 'Info'],
 ] as const;
 
-function block(selector: string, tokens: Tokens, hexComments: boolean): string {
+const hexOf = (t: Tokens, k: keyof Tokens) => oklchToHex(t[k]);
+
+// ---------- web ----------
+
+function dataVars(d: DataPalette): string[] {
+  return [
+    ...d.categorical.map((h, i) => `  --c-cat-${i + 1}: ${h};`),
+    ...d.sequential.map((h, i) => `  --c-seq-${i + 1}: ${h};`),
+    ...d.diverging.map((h, i) => `  --c-div-${i + 1}: ${h};`),
+  ];
+}
+
+function block(selector: string, tokens: Tokens, data: DataPalette, hexComments: boolean): string {
   const width = Math.max(...TOKEN_KEYS.map((k) => k.length)) + 4;
   const lines = TOKEN_KEYS.map((k) => {
     const decl = `  --c-${k}:`.padEnd(width + 3);
-    const note = hexComments ? ` /* ${oklchToHex(tokens[k])} */` : '';
+    const note = hexComments ? ` /* ${hexOf(tokens, k)} */` : '';
     return `${decl} ${cssOklch(tokens[k])};${note}`;
   });
-  return `${selector} {\n${lines.join('\n')}\n}`;
+  return `${selector} {\n${lines.join('\n')}\n\n  /* charts: categorical (in order), sequential, diverging */\n${dataVars(data).join('\n')}\n}`;
 }
 
 export function toCss(p: Palette, hexComments = true): string {
   return [
     `/* Carmine palette · light is the default, dark under [data-theme="dark"] */`,
-    block(':root', p.light, hexComments),
-    block('[data-theme="dark"]', p.dark, hexComments),
+    block(':root', p.light, p.data.light, hexComments),
+    block('[data-theme="dark"]', p.dark, p.data.dark, hexComments),
   ].join('\n\n');
 }
 
 export function toTailwind(p: Palette): string {
-  const theme = TOKEN_KEYS.map((k) => `  --color-${k}: var(--c-${k});`).join('\n');
+  const names = [
+    ...TOKEN_KEYS,
+    ...p.data.light.categorical.map((_, i) => `cat-${i + 1}`),
+    ...p.data.light.sequential.map((_, i) => `seq-${i + 1}`),
+    ...p.data.light.diverging.map((_, i) => `div-${i + 1}`),
+  ];
   return [
     '@import "tailwindcss";',
     '@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));',
     '',
     toCss(p, false),
     '',
-    '/* Utilities: bg-bg, text-fg, bg-primary-solid, text-primary-fg, border-border … */',
-    `@theme inline {\n${theme}\n}`,
+    '/* Utilities: bg-bg, text-fg, bg-primary-solid, text-primary-fg, border-border, fill-cat-1 … */',
+    `@theme inline {\n${names.map((n) => `  --color-${n}: var(--c-${n});`).join('\n')}\n}`,
   ].join('\n');
 }
 
 export function toJson(p: Palette): string {
-  const group = (t: Tokens) =>
-    Object.fromEntries(
-      TOKEN_KEYS.map((k) => [
-        k,
-        { $type: 'color', $value: oklchToHex(t[k]), $extensions: { oklch: cssOklch(t[k]) } },
-      ]),
-    );
+  const color = (hex: string, oklch?: string) => ({ $type: 'color', $value: hex, ...(oklch ? { $extensions: { oklch } } : {}) });
+  const group = (t: Tokens) => Object.fromEntries(TOKEN_KEYS.map((k) => [k, color(hexOf(t, k), cssOklch(t[k]))]));
+  const chart = (d: DataPalette) => ({
+    categorical: Object.fromEntries(d.categorical.map((h, i) => [String(i + 1), color(h)])),
+    sequential: Object.fromEntries(d.sequential.map((h, i) => [String(i + 1), color(h)])),
+    diverging: Object.fromEntries(d.diverging.map((h, i) => [String(i + 1), color(h)])),
+  });
   return JSON.stringify(
     {
       $description: 'Carmine palette (W3C design tokens format)',
       roles: {
-        light: Object.fromEntries(ROLE_LABELS.map(([k]) => [k, { $type: 'color', $value: p.roles.light[k] }])),
-        dark: Object.fromEntries(ROLE_LABELS.map(([k]) => [k, { $type: 'color', $value: p.roles.dark[k] }])),
+        light: Object.fromEntries(ROLE_LABELS.map(([k]) => [k, color(p.roles.light[k])])),
+        dark: Object.fromEntries(ROLE_LABELS.map(([k]) => [k, color(p.roles.dark[k])])),
       },
-      light: group(p.light),
-      dark: group(p.dark),
+      light: { ...group(p.light), chart: chart(p.data.light) },
+      dark: { ...group(p.dark), chart: chart(p.data.dark) },
     },
     null,
     2,
   );
 }
 
+// shadcn/ui reads these names; values map onto Carmine's tokens.
+const SHADCN: [string, keyof Tokens][] = [
+  ['background', 'bg'],
+  ['foreground', 'fg'],
+  ['card', 'surface'],
+  ['card-foreground', 'fg'],
+  ['popover', 'raised'],
+  ['popover-foreground', 'fg'],
+  ['primary', 'primary-solid'],
+  ['primary-foreground', 'primary-fg'],
+  ['secondary', 'secondary-solid'],
+  ['secondary-foreground', 'secondary-fg'],
+  ['muted', 'surface'],
+  ['muted-foreground', 'muted'],
+  ['accent', 'accent-solid'],
+  ['accent-foreground', 'accent-fg'],
+  ['destructive', 'error'],
+  ['border', 'border'],
+  ['input', 'border-strong'],
+  ['ring', 'ring'],
+];
+
+export function toShadcn(p: Palette): string {
+  const body = (t: Tokens, d: DataPalette) =>
+    [
+      ...SHADCN.map(([name, key]) => `  --${name}: ${cssOklch(t[key])};`),
+      ...d.categorical.slice(0, 5).map((h, i) => `  --chart-${i + 1}: ${h};`),
+    ].join('\n');
+  return [
+    '/* Carmine palette for shadcn/ui (Tailwind v4). Replace the :root and .dark blocks in globals.css. */',
+    `:root {\n  --radius: 0.625rem;\n${body(p.light, p.data.light)}\n}`,
+    `.dark {\n${body(p.dark, p.data.dark)}\n}`,
+  ].join('\n\n');
+}
+
+// ---------- AI prompt ----------
+
 function contrastTable(p: Palette): string {
   const light = runChecks(p.light);
   const dark = runChecks(p.dark);
-  const cell = (r: (typeof light)[number]) =>
-    `${round(r.ratio, 1)}:1 · Lc ${Math.round(Math.abs(r.lc))}${r.pass ? '' : ' ⚠'}`;
+  const cell = (r: (typeof light)[number]) => `${round(r.ratio, 1)}:1 · Lc ${Math.round(Math.abs(r.lc))}${r.pass ? '' : ' ⚠'}`;
   const rows = light.map((r, i) => `| ${r.label} | \`${r.fg}\` on \`${r.bg}\` | ${cell(r)} | ${cell(dark[i])} |`);
   return ['| Pair | Tokens | Light | Dark |', '| --- | --- | --- | --- |', ...rows].join('\n');
 }
 
+function chartTable(p: Palette): string {
+  const row = (label: string, a: string[], b: string[]) => `| ${label} | ${a.join(' ')} | ${b.join(' ')} |`;
+  return [
+    '| Scale | Light | Dark |',
+    '| --- | --- | --- |',
+    row('Categorical (series 1 → 8)', p.data.light.categorical, p.data.dark.categorical),
+    row('Sequential (low → high)', p.data.light.sequential, p.data.dark.sequential),
+    row('Diverging (negative → neutral → positive)', p.data.light.diverging, p.data.dark.diverging),
+  ].join('\n');
+}
+
+const pigmentTable = (p: Palette) =>
+  ['| Role | Light | Dark |', '| --- | --- | --- |', ...ROLE_LABELS.map(([k, label]) => `| ${label} | ${p.roles.light[k]} | ${p.roles.dark[k]} |`)].join('\n');
+
+const CHART_RULES = `- Categorical colours are assigned to series in the order listed, and stay with their series when filters change. More than eight series: fold the rest into "Other".
+- Magnitude (heatmaps, choropleths, conditional formatting) uses the sequential scale; values around a baseline or target use the diverging scale, grey in the middle.
+- Success / warning / error mean status only — never "series 4" — and always come with an icon or label.
+- Never use two y-axes. Two measures of different scale get two charts.
+- Thin bars with a small gap between them, 2px lines, hairline grid. Labels, values and legends use the text colours, not the series colour.
+- A legend whenever there are two or more series; label the one series that matters directly.`;
+
 export function toPrompt(p: Palette): string {
-  const name = colorName(p.roles.light.primary);
-  const swatches = ROLE_LABELS.map(([k, label]) => `| ${label} | ${p.roles.light[k]} | ${p.roles.dark[k]} |`).join('\n');
   const failing = [...runChecks(p.light), ...runChecks(p.dark)].filter((r) => !r.pass).length;
+  return `# Colour system: ${colorName(p.roles.light.primary)}
 
-  return `# Colour system: ${name}
-
-You're helping me build UI for my project. Take every colour decision from the system below — it's an OKLCH palette from Carmine, with each text and UI pair verified against WCAG 2 and APCA in both themes.
+You're helping me build UI for my project. Take every colour decision from the system below — it's an OKLCH palette from Carmine, with each text and UI pair verified against WCAG 2 and APCA, and chart colours checked for colour-blind separation.
 
 ## Pigments
 
-| Role | Light | Dark |
-| --- | --- | --- |
-${swatches}
+${pigmentTable(p)}
 
 ## Tokens
 
@@ -119,8 +230,8 @@ ${toCss(p, false)}
 | Main button | \`--c-primary-solid\`, label \`--c-primary-fg\`, hover \`--c-primary-hover\` |
 | Links, inline emphasis | \`--c-primary-text\` |
 | Secondary button, tags | \`--c-secondary-solid\` + \`--c-secondary-fg\` |
-| Highlights, badges, one chart series | \`--c-accent-solid\` + \`--c-accent-fg\`; as text \`--c-accent-text\` |
-| Illustrations, chart fills | raw \`--c-primary\`, \`--c-secondary\`, \`--c-accent\` (never small text) |
+| Highlights, badges | \`--c-accent-solid\` + \`--c-accent-fg\`; as text \`--c-accent-text\` |
+| Charts | \`--c-cat-1…8\` for series, \`--c-seq-1…7\` for magnitude, \`--c-div-1…7\` around a baseline |
 | Status text and icons | \`--c-success\` / \`--c-warning\` / \`--c-error\` / \`--c-info\` on the matching \`-soft\` background |
 
 ## Constraints
@@ -129,7 +240,13 @@ ${toCss(p, false)}
 2. Neutrals carry most of each screen. Keep colour to about a third of it and the accent to roughly a tenth.
 3. One primary button per view; everything else is secondary or a plain link.
 4. Respect \`prefers-color-scheme\` until the user picks a theme, then store their choice.
-5. Only pair foregrounds and backgrounds the way the table above does — those are the verified ones.
+5. Only pair foregrounds and backgrounds the way the contrast table does — those are the verified ones.
+
+## Charts
+
+${chartTable(p)}
+
+${CHART_RULES}
 
 ## Verified contrast (WCAG 2 ratio · APCA Lc)
 
@@ -137,41 +254,7 @@ ${contrastTable(p)}
 ${failing ? `\n⚠ ${failing} pair(s) miss their target. Avoid them for small text, or use the \`-text\` / \`-solid\` variant instead.\n` : ''}`;
 }
 
-// shadcn/ui reads these names; values map onto Carmine's tokens.
-const SHADCN: [string, keyof Tokens][] = [
-  ['background', 'bg'],
-  ['foreground', 'fg'],
-  ['card', 'surface'],
-  ['card-foreground', 'fg'],
-  ['popover', 'raised'],
-  ['popover-foreground', 'fg'],
-  ['primary', 'primary-solid'],
-  ['primary-foreground', 'primary-fg'],
-  ['secondary', 'secondary-solid'],
-  ['secondary-foreground', 'secondary-fg'],
-  ['muted', 'surface'],
-  ['muted-foreground', 'muted'],
-  ['accent', 'accent-solid'],
-  ['accent-foreground', 'accent-fg'],
-  ['destructive', 'error'],
-  ['border', 'border'],
-  ['input', 'border-strong'],
-  ['ring', 'ring'],
-  ['chart-1', 'primary'],
-  ['chart-2', 'accent'],
-  ['chart-3', 'secondary'],
-  ['chart-4', 'success'],
-  ['chart-5', 'warning'],
-];
-
-export function toShadcn(p: Palette): string {
-  const body = (t: Tokens) => SHADCN.map(([name, key]) => `  --${name}: ${cssOklch(t[key])};`).join('\n');
-  return [
-    '/* Carmine palette for shadcn/ui (Tailwind v4). Replace the :root and .dark blocks in globals.css. */',
-    `:root {\n  --radius: 0.625rem;\n${body(p.light)}\n}`,
-    `.dark {\n${body(p.dark)}\n}`,
-  ].join('\n\n');
-}
+// ---------- dispatch ----------
 
 export function exportPalette(p: Palette, format: Format): string {
   switch (format) {

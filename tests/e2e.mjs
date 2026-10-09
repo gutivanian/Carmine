@@ -46,9 +46,9 @@ check('hash written on load', (await page.evaluate(() => location.hash)).include
 
 // ---------- templates ----------
 const templates = await page.$$eval('label[title="Sample site"] option', (os) => os.map((o) => o.value));
-check('10 templates in dropdown', templates.length === 10, templates.join(','));
+check('13 templates in dropdown', templates.length === 13, templates.join(','));
 const groups = await page.$$eval('label[title="Sample site"] optgroup', (gs) => gs.map((g) => g.label));
-check('templates grouped', groups.join() === 'Marketing,Commerce,Content,Apps', groups.join());
+check('templates grouped', groups.join() === 'Marketing,Commerce,Content,Apps,Slides, BI & documents', groups.join());
 for (const t of templates) {
   await page.selectOption('label[title="Sample site"] select', t);
   await sleep(250);
@@ -256,6 +256,41 @@ check('Fix restores legibility', (await page.locator('.desk button.fix').count()
 await page.locator('.desk button.more').click();
 check('show all pairs lists 12', (await page.locator('section[aria-labelledby=h-legibility] ul li').count()) === 12);
 
+// ---------- chart colours ----------
+const dataPanel = await page.evaluate(() => ({
+  cats: document.querySelectorAll('section[aria-labelledby=h-data] .cats li').length,
+  seq: document.querySelectorAll('section[aria-labelledby=h-data] .ramp')[0]?.children.length,
+  div: document.querySelectorAll('section[aria-labelledby=h-data] .ramp')[1]?.children.length,
+  safe: document.querySelector('section[aria-labelledby=h-data] .score')?.textContent,
+}));
+check('chart colours panel: 8 / 7 / 7, colour-blind safe', dataPanel.cats === 8 && dataPanel.seq === 7 && dataPanel.div === 7 && dataPanel.safe === 'colour-blind safe', JSON.stringify(dataPanel));
+for (const t of ['slides', 'bi', 'report']) {
+  await page.selectOption('label[title="Sample site"] select', t);
+  await sleep(250);
+  const info = await page.evaluate(() => {
+    const pv = document.querySelector('.pv');
+    const marks = [...pv.querySelectorAll('svg path, svg circle, .cell, .seg-fill')];
+    const charted = marks.filter((m) => /--c-(cat|seq|div)-/.test(m.getAttribute('style') ?? '') || getComputedStyle(m).fill.startsWith('oklch') || getComputedStyle(m).backgroundColor !== 'rgba(0, 0, 0, 0)');
+    // SVG marks are painted with fill, HTML cells with background — check whichever applies.
+    // (lines are stroked, not filled).
+    const paint = (m) =>
+      m instanceof SVGElement
+        ? getComputedStyle(m)[/stroke:/.test(m.getAttribute('style') ?? '') ? 'stroke' : 'fill']
+        : getComputedStyle(m).backgroundColor;
+    const unresolved = marks.filter(
+      (m) => /var\(--c-(cat|seq|div)-/.test(m.getAttribute('style') ?? '') && ['rgb(0, 0, 0)', 'rgba(0, 0, 0, 0)', 'none'].includes(paint(m)),
+    );
+    return {
+      marks: marks.length,
+      charted: charted.length,
+      unresolved: unresolved.length,
+      ...(unresolved.length ? { which: unresolved.slice(0, 3).map((m) => `${m.tagName}.${m.getAttribute('class') ?? ''} ${m.getAttribute('style')} → ${paint(m)}`) } : {}),
+    };
+  });
+  check(`${t}: chart marks painted with chart tokens`, info.marks > 10 && info.unresolved === 0, JSON.stringify(info));
+}
+await page.selectOption('label[title="Sample site"] select', 'product');
+
 // ---------- balance ----------
 const bal = await page.locator('section[aria-labelledby=h-balance] .legend li').allTextContents();
 check('balance shows coverage', bal.length >= 4, bal.join(' | '));
@@ -295,17 +330,18 @@ check('Prompt copies markdown brief', clip1.startsWith('# Colour system') && cli
 await page.locator('header.top button', { hasText: 'Export' }).click();
 const dlg = page.locator('dialog[aria-labelledby=export-title]');
 check('export opens', await dlg.isVisible());
-for (const [label, needle] of [
-  ['AI prompt', '# Colour system'],
-  ['CSS', ':root {'],
-  ['Tailwind', '@theme inline'],
-  ['shadcn', '--primary-foreground'],
-  ['JSON', '"$type": "color"'],
+for (const [label, needles] of [
+  ['AI prompt', ['# Colour system', '## Charts', 'Categorical (series 1 → 8)']],
+  ['CSS', [':root {', '--c-cat-1:', '--c-seq-7:', '--c-div-7:']],
+  ['Tailwind', ['@theme inline', '--color-cat-8: var(--c-cat-8)']],
+  ['shadcn', ['--primary-foreground', '--chart-5:']],
+  ['JSON', ['"$type": "color"', '"categorical"']],
 ]) {
   await dlg.locator('[role=radio]', { hasText: label }).click();
   const txt = await dlg.locator('pre').textContent();
-  check(`export ${label}`, txt.includes(needle));
+  check(`export ${label}`, needles.every((n) => txt.includes(n)));
 }
+check('only the five web formats', (await dlg.locator('[aria-label="Export format"] [role=radio]').count()) === 5);
 const [download] = await Promise.all([page.waitForEvent('download'), dlg.locator('button', { hasText: 'Download' }).click()]);
 check('download works', download.suggestedFilename() === 'carmine.tokens.json', download.suggestedFilename());
 await dlg.locator('button', { hasText: 'Copy share link' }).click();
@@ -364,7 +400,7 @@ check('mobile: pigments sheet opens', await mp.locator('.rail.open .desk').isVis
 await mp.screenshot({ path: `${OUT}/mobile-sheet.png` });
 await mp.locator('.sheet-toggle').tap();
 await sleep(400);
-for (const t of ['banking', 'docs', 'shop', 'magazine']) {
+for (const t of ['banking', 'docs', 'shop', 'magazine', 'slides', 'bi', 'report']) {
   await mp.selectOption('label[title="Sample site"] select', t);
   await sleep(200);
   const o = await mp.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);

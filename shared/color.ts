@@ -205,3 +205,53 @@ export function round(v: number, digits: number): number {
   const f = 10 ** digits;
   return Math.round(v * f) / f;
 }
+
+// ---------- data-viz helpers ----------
+
+const labCache = new Map<string, [number, number, number]>();
+function hexToOklab(hex: string): [number, number, number] {
+  let v = labCache.get(hex);
+  if (!v) {
+    const { l, c, h } = hexToOklch(hex);
+    const rad = (h * Math.PI) / 180;
+    v = [l, c * Math.cos(rad), c * Math.sin(rad)];
+    if (labCache.size > 8000) labCache.clear();
+    labCache.set(hex, v);
+  }
+  return v;
+}
+
+/** Euclidean OKLab distance ×100 — the ΔE scale the chart-palette thresholds are written in. */
+export function deltaE(a: string, b: string): number {
+  const [l1, a1, b1] = hexToOklab(a);
+  const [l2, a2, b2] = hexToOklab(b);
+  return Math.hypot(l1 - l2, a1 - a2, b1 - b2) * 100;
+}
+
+// Machado, Oliveira & Fernandes (2009), severity 1.0, applied in linear RGB.
+const CVD_MATRICES = {
+  protan: [
+    [0.152286, 1.052583, -0.204868],
+    [0.114503, 0.786281, 0.099216],
+    [-0.003882, -0.048116, 1.051998],
+  ],
+  deutan: [
+    [0.367322, 0.860646, -0.227968],
+    [0.280085, 0.672501, 0.047413],
+    [-0.01182, 0.04294, 0.968881],
+  ],
+  tritan: [
+    [1.255528, -0.076749, -0.178779],
+    [-0.078411, 0.930809, 0.147602],
+    [0.004733, 0.691367, 0.3039],
+  ],
+} as const;
+export type Cvd = keyof typeof CVD_MATRICES;
+
+/** How `hex` looks to someone with full protanopia, deuteranopia or tritanopia. */
+export function simulateCvd(hex: string, type: Cvd): string {
+  const lin = hexToRgb(hex).map(toLinear);
+  const m = CVD_MATRICES[type];
+  const out = m.map((row) => row[0] * lin[0] + row[1] * lin[1] + row[2] * lin[2]);
+  return rgbToHex(out.map((v) => toGamma(Math.min(1, Math.max(0, v)))) as Rgb);
+}

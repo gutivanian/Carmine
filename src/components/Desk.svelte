@@ -5,6 +5,7 @@
   import { studio } from '../lib/studio.svelte.ts';
   import Balance from './Balance.svelte';
   import Chip from './Chip.svelte';
+  import DataColors from './DataColors.svelte';
   import Legibility from './Legibility.svelte';
   import Segmented from './Segmented.svelte';
 
@@ -128,6 +129,7 @@
   </section>
 
   <Legibility />
+  <DataColors />
   <Balance />
 </div>
 

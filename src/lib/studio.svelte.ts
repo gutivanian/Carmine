@@ -29,6 +29,7 @@ import {
   type Status,
   type Tokens,
 } from '../../shared/palette.ts';
+import type { DataPalette } from '../../shared/dataviz.ts';
 import { PRESETS, type Preset } from '../../shared/presets.ts';
 
 export const TEMPLATES = [
@@ -42,6 +43,9 @@ export const TEMPLATES = [
   { id: 'portfolio', label: 'Portfolio', group: 'Content' },
   { id: 'app', label: 'Admin dashboard', group: 'Apps' },
   { id: 'banking', label: 'Banking app', group: 'Apps' },
+  { id: 'slides', label: 'Presentation deck', group: 'Slides, BI & documents' },
+  { id: 'bi', label: 'BI dashboard', group: 'Slides, BI & documents' },
+  { id: 'report', label: 'Report document', group: 'Slides, BI & documents' },
 ] as const;
 export type Template = (typeof TEMPLATES)[number]['id'];
 
@@ -112,8 +116,13 @@ function readPref(key: string): string | null {
   }
 }
 
-export function tokensToStyle(tokens: Tokens): string {
-  return TOKEN_KEYS.map((k) => `--c-${k}: ${cssOklch(tokens[k])}`).join('; ');
+export function tokensToStyle(tokens: Tokens, data: DataPalette): string {
+  return [
+    ...TOKEN_KEYS.map((k) => `--c-${k}: ${cssOklch(tokens[k])}`),
+    ...data.categorical.map((h, i) => `--c-cat-${i + 1}: ${h}`),
+    ...data.sequential.map((h, i) => `--c-seq-${i + 1}: ${h}`),
+    ...data.diverging.map((h, i) => `--c-div-${i + 1}: ${h}`),
+  ].join('; ');
 }
 
 const isStatus = (r: RoleKey): r is keyof Status => (STATUS_KEYS as readonly string[]).includes(r);
@@ -165,10 +174,11 @@ class Studio {
   tokens = $derived(this.scheme === 'dark' ? this.palette.dark : this.palette.light);
   checks = $derived(runChecks(this.tokens));
   failing = $derived(this.checks.filter((c) => !c.pass).length);
-  previewStyle = $derived(tokensToStyle(this.tokens));
   schemeName = $derived<SchemeName | null>(schemeOf(this.flags));
-  lightStyle = $derived(tokensToStyle(this.palette.light));
-  darkStyle = $derived(tokensToStyle(this.palette.dark));
+  lightStyle = $derived(tokensToStyle(this.palette.light, this.palette.data.light));
+  darkStyle = $derived(tokensToStyle(this.palette.dark, this.palette.data.dark));
+  data = $derived(this.palette.data[this.scheme]);
+  previewStyle = $derived(this.scheme === 'dark' ? this.darkStyle : this.lightStyle);
   hash = $derived(encodeState(this.input, { view: this.split ? 'split' : this.scheme, template: this.template }));
   /** Pigments Mix is allowed to change: owned by the current set and not locked. */
   mixable = $derived(FIVE.filter((k) => ownsRole(this.flags, k) && !this.locks[k]));
@@ -178,30 +188,40 @@ class Studio {
 
   constructor() {
     if (typeof window === 'undefined') return;
+    this.deskOpen = readPref('desk') !== 'closed';
+    const device = readPref('device');
+    if (DEVICES.some((d) => d.id === device)) this.device = device as Device;
     const url = decodeState(location.hash);
+    const tpl = url.template ?? readPref('template');
+    if (TEMPLATES.some((t) => t.id === tpl)) this.template = tpl as Template;
+    const stored = readPref('scheme');
+    this.scheme =
+      stored === 'dark' || stored === 'light' ? stored : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    this.#applyUrl(url);
+    // A share link pasted into a tab that already has Carmine open only changes the hash.
+    // (Our own history.replaceState never fires hashchange, so this is always an outside change.)
+    window.addEventListener('hashchange', () => {
+      const next = decodeState(location.hash);
+      if (Object.keys(next).length) this.commit(() => this.#applyUrl(next));
+      else history.replaceState(null, '', `${location.pathname}#${this.hash}`); // not ours — put the state back
+    });
+  }
+
+  #applyUrl(url: ReturnType<typeof decodeState>) {
     if (url.light && url.dark) {
       this.light = url.light;
       this.dark = url.dark;
+      this.darkPinned = {};
     }
     if (url.flags) this.flags = url.flags;
     if (url.status) this.status = url.status;
     if (url.harmony) this.harmony = url.harmony;
     if (url.tint !== undefined) this.tint = url.tint;
-    this.deskOpen = readPref('desk') !== 'closed';
-    const device = readPref('device');
-    if (DEVICES.some((d) => d.id === device)) this.device = device as Device;
-    const tpl = url.template ?? readPref('template');
-    if (TEMPLATES.some((t) => t.id === tpl)) this.template = tpl as Template;
-    const stored = readPref('scheme');
-    this.split = url.view === 'split';
-    this.scheme =
-      url.view === 'light' || url.view === 'dark'
-        ? url.view
-        : stored === 'dark' || stored === 'light'
-          ? stored
-          : matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'light';
+    if (url.template && TEMPLATES.some((t) => t.id === url.template)) this.template = url.template as Template;
+    if (url.view) {
+      this.split = url.view === 'split';
+      if (url.view !== 'split') this.scheme = url.view;
+    }
     document.documentElement.dataset.ui = this.scheme;
   }
 
