@@ -1,6 +1,6 @@
 # Carmine
 
-A palette studio built around a pigment desk. Mix one to nine pigments, tune each in OKLCH, and judge them on thirteen samples — product landing, design studio, conference, restaurant, shop, magazine, developer docs, portfolio, admin dashboard, banking app, a presentation deck, a BI dashboard and a report document — at any screen size, in light, dark, or both at once with a draggable wipe. Every derived colour is checked against WCAG 2 and APCA, the preview can simulate colour-vision deficiencies, and a live *Balance* meter shows how much of the screen each colour actually covers.
+A palette and type studio built around a pigment desk. Mix one to nine pigments, tune each in OKLCH, pair three font families on a modular scale, and judge them on thirteen samples — product landing, design studio, conference, restaurant, shop, magazine, developer docs, portfolio, admin dashboard, banking app, a presentation deck, a BI dashboard and a report document — at any screen size, in light, dark, or both at once with a draggable wipe. Every derived colour is checked against WCAG 2 and APCA, the preview can simulate colour-vision deficiencies, and a live *Balance* meter shows how much of the screen each colour actually covers.
 
 ## Run it
 
@@ -40,6 +40,7 @@ The end-to-end suite drives every feature in Chromium — all thirteen templates
 | | |
 | --- | --- |
 | **Pigment desk** | The right-hand rail holds a paint chip per role, named by hue (“Deep Carmine”, “Pale Amber”) with its OKLCH values. Click a chip for the OKLCH editor: L / C / H sliders on live gradient tracks, a hex field, out-of-gamut warning and contrast against the background. Hovering a chip traces where it's used on the page. |
+| **Type** | Headings, body and code families from 38 Google Fonts (sans, serif, slab, display, mono), or one of 19 curated pairings. Body size, scale ratio (major second → perfect fifth), heading weight, heading tracking and body leading. Every template's sizes follow the scale; large display sizes are bounded so heroes keep their layout. Mix swaps the pairing too unless the type is locked. |
 | **Sample site** | Dropdown of thirteen templates grouped as Marketing, Commerce, Content, Apps and Slides, BI & documents. |
 | **Chart colours** | An 8-colour categorical theme, a 7-step sequential and a 7-step diverging scale, mixed from your pigments per theme, so the deck, BI and report samples (and any chart you build) stay on-palette. Categorical slots stay in the lightness band, keep chroma ≥ 0.10, clear 3:1 on the card, and keep neighbours ΔE ≥ 8 under protan/deutan simulation and ≥ 15 for typical vision (OKLab ×100, Machado 2009). The desk shows the scales and the verdict. |
 | **Screen size** | Fit to window, or a real width — desktop 1440, laptop 1280, tablet 1024/768, phone 430/390/360. Wider frames are scaled down to fit and say so. |
@@ -51,8 +52,8 @@ The end-to-end suite drives every feature in Chromium — all thirteen templates
 | **Legibility** | Every text and UI pair with its WCAG ratio and APCA Lc, problems first, with *Fix* for your own text colour. |
 | **Balance** | Samples what's on screen and shows the split between neutrals, primary, secondary, accent and status — with a nudge when colour takes over. |
 | **Library** | 16 curated palettes plus *Your palettes*, saved in this browser. |
-| **Prompt / Export** | *Prompt* copies a Markdown brief for your AI tool (pigment table, tokens, where each token goes, chart colours, constraints, verified contrast). *Export* adds CSS, Tailwind v4, shadcn/ui and design-token JSON — chart colours included as `--c-cat-*`, `--c-seq-*`, `--c-div-*`. |
-| **Share** | The URL hash holds everything: `#t=product&v=split&set=trio&l=<30 hex>&d=<30 hex>&h=analogous&n=6`. |
+| **Prompt / Export** | *Prompt* copies a Markdown brief for your AI tool (pigment table, tokens, typography with the font link and scale, where each token goes, chart colours, constraints, verified contrast). *Export* adds CSS, Tailwind v4, shadcn/ui and design-token JSON — chart colours included as `--c-cat-*`, `--c-seq-*`, `--c-div-*`, type as `--font-*` and `--text-xs…4xl`. |
+| **Share** | The URL hash holds everything: `#t=product&v=split&set=trio&l=<30 hex>&d=<30 hex>&h=analogous&n=6`, plus `f=<display>.<body>.<mono>` and `ty=<size>.<ratio×1000>.<weight>.<leading×100>.<tracking>` when the type isn't the default. |
 
 ### How tokens are built
 
@@ -68,11 +69,13 @@ Button labels pick whichever of near-white or near-black needs the smaller shift
 ## Layout
 
 ```
-shared/   colour maths, palette model, chart palettes (dataviz.ts), exporters, presets, URL codec
-src/      Svelte 5 app (runes); src/preview/ holds the ten sample sites and the split/vision stage
+shared/   colour maths, palette model, chart palettes (dataviz.ts), type system (type.ts), exporters, presets, URL codec
+src/      Svelte 5 app (runes); src/preview/ holds the thirteen sample sites and the split/vision stage
 public/   icons, manifest and host headers, copied into dist/ as-is
 brand/    source logos for `npm run icons`
 tests/    Playwright end-to-end suite
 ```
 
 The app chrome uses its own `--ui-*` tokens (`src/styles/tokens.css`); the preview reads only the generated `--c-*` tokens, so nothing in the chrome leaks into what you're judging.
+
+Preview type works the same way. The templates were drawn at 15px body, a 1.25 scale, 600 headings and 1.6 leading; every size is written as `calc(<size> * var(--fs-b))` (text) or `calc(<size> * clamp(lo, var(--fs-b) * pow(var(--fs-k), <step>), hi))` (headings), and heading weight, tracking and body leading as offsets (`--pv-wshift`, `--pv-track`, `--pv-lshift`). The default type sets every factor to 1 and every offset to 0, so it reproduces the templates exactly.

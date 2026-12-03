@@ -8,6 +8,7 @@
   import DataColors from './DataColors.svelte';
   import Legibility from './Legibility.svelte';
   import Segmented from './Segmented.svelte';
+  import TypePanel from './TypePanel.svelte';
 
   let { onlibrary }: { onlibrary: () => void } = $props();
 
@@ -128,6 +129,7 @@
     {/if}
   </section>
 
+  <TypePanel />
   <Legibility />
   <DataColors />
   <Balance />

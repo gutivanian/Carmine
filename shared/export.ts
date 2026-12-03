@@ -3,6 +3,17 @@
 import { colorName, cssOklch, oklchToHex, round } from './color.ts';
 import type { DataPalette } from './dataviz.ts';
 import { runChecks, TOKEN_KEYS, type Palette, type Tokens } from './palette.ts';
+import {
+  DEFAULT_TYPE,
+  fontById,
+  fontsHref,
+  fontStack,
+  headingWeight,
+  pairingOf,
+  RATIOS,
+  scale,
+  type TypeInput,
+} from './type.ts';
 
 export const FORMATS = ['prompt', 'css', 'tailwind', 'shadcn', 'json'] as const;
 export type Format = (typeof FORMATS)[number];
@@ -20,25 +31,25 @@ export const FORMAT_INFO: Record<Format, FormatInfo> = {
     label: 'AI prompt',
     file: 'carmine-prompt.md',
     mime: 'text/markdown',
-    howTo: 'Paste into Claude, ChatGPT, Cursor or v0 before asking for UI. It carries the tokens, how to use them, chart colours and the contrast results.',
+    howTo: 'Paste into Claude, ChatGPT, Cursor or v0 before asking for UI. It carries the colour and type tokens, how to use them, chart colours and the contrast results.',
   },
   css: {
     label: 'CSS',
     file: 'carmine.css',
     mime: 'text/css',
-    howTo: 'Custom properties for light and dark, chart colours included. Toggle with data-theme="dark" on <html>.',
+    howTo: 'Custom properties for type, light and dark, chart colours included. Toggle with data-theme="dark" on <html>.',
   },
   tailwind: {
     label: 'Tailwind',
     file: 'carmine-tailwind.css',
     mime: 'text/css',
-    howTo: 'Tailwind v4: the variables plus an @theme block, so bg-primary-solid, text-muted and fill-cat-1 work.',
+    howTo: 'Tailwind v4: the variables plus @theme blocks, so bg-primary-solid, font-display, text-2xl and fill-cat-1 work.',
   },
   shadcn: {
     label: 'shadcn',
     file: 'carmine-shadcn.css',
     mime: 'text/css',
-    howTo: 'shadcn/ui variables for :root and .dark — chart-1…5 are the categorical chart colours. Paste over globals.css.',
+    howTo: 'shadcn/ui variables for :root and .dark — chart-1…5 are the categorical chart colours, fonts go in @theme inline. Paste over globals.css.',
   },
   json: {
     label: 'JSON',
@@ -82,15 +93,44 @@ function block(selector: string, tokens: Tokens, data: DataPalette, hexComments:
   return `${selector} {\n${lines.join('\n')}\n\n  /* charts: categorical (in order), sequential, diverging */\n${dataVars(data).join('\n')}\n}`;
 }
 
-export function toCss(p: Palette, hexComments = true): string {
+// ---------- type ----------
+
+const rem = (px: number) => `${Math.round((px / 16) * 10000) / 10000}rem`;
+/** The templates' headings sit at −0.02em; the type's tracking is an offset from that. */
+const headingTracking = (t: TypeInput) => `${Math.round((-0.02 + t.track / 1000) * 1000) / 1000}em`;
+const fontsOf = (t: TypeInput) => [fontById(t.display), fontById(t.body), fontById(t.mono)];
+
+export function fontLink(t: TypeInput): string {
+  return `<link rel="stylesheet" href="${fontsHref(fontsOf(t))}" />`;
+}
+
+function typeBlock(t: TypeInput): string {
+  const lines = [
+    `  --font-display: ${fontStack(fontById(t.display))};`,
+    `  --font-body: ${fontStack(fontById(t.body))};`,
+    `  --font-mono: ${fontStack(fontById(t.mono))};`,
+    '',
+    `  /* scale: ${t.base}px × ${t.ratio} */`,
+    ...scale(t).map((s) => `  --text-${s.name}: ${rem(s.px)};`),
+    '',
+    `  --leading-body: ${t.leading};`,
+    `  --leading-heading: 1.1;`,
+    `  --weight-heading: ${headingWeight(t)};`,
+    `  --tracking-heading: ${headingTracking(t)};`,
+  ];
+  return `/* Fonts: ${fontLink(t)} */\n:root {\n${lines.join('\n')}\n}`;
+}
+
+export function toCss(p: Palette, hexComments = true, type?: TypeInput): string {
   return [
     `/* Carmine palette · light is the default, dark under [data-theme="dark"] */`,
+    ...(type ? [typeBlock(type)] : []),
     block(':root', p.light, p.data.light, hexComments),
     block('[data-theme="dark"]', p.dark, p.data.dark, hexComments),
   ].join('\n\n');
 }
 
-export function toTailwind(p: Palette): string {
+export function toTailwind(p: Palette, t: TypeInput = DEFAULT_TYPE): string {
   const names = [
     ...TOKEN_KEYS,
     ...p.data.light.categorical.map((_, i) => `cat-${i + 1}`),
@@ -105,10 +145,20 @@ export function toTailwind(p: Palette): string {
     '',
     '/* Utilities: bg-bg, text-fg, bg-primary-solid, text-primary-fg, border-border, fill-cat-1 … */',
     `@theme inline {\n${names.map((n) => `  --color-${n}: var(--c-${n});`).join('\n')}\n}`,
+    '',
+    `/* Fonts: ${fontLink(t)}\n   Utilities: font-display, font-sans, font-mono, text-xs … text-4xl */`,
+    `@theme {\n${[
+      `  --font-display: ${fontStack(fontById(t.display))};`,
+      `  --font-sans: ${fontStack(fontById(t.body))};`,
+      `  --font-mono: ${fontStack(fontById(t.mono))};`,
+      ...scale(t).map((s) => `  --text-${s.name}: ${rem(s.px)};`),
+      `  --leading-normal: ${t.leading};`,
+      `  --tracking-tight: ${headingTracking(t)};`,
+    ].join('\n')}\n}`,
   ].join('\n');
 }
 
-export function toJson(p: Palette): string {
+export function toJson(p: Palette, t: TypeInput = DEFAULT_TYPE): string {
   const color = (hex: string, oklch?: string) => ({ $type: 'color', $value: hex, ...(oklch ? { $extensions: { oklch } } : {}) });
   const group = (t: Tokens) => Object.fromEntries(TOKEN_KEYS.map((k) => [k, color(hexOf(t, k), cssOklch(t[k]))]));
   const chart = (d: DataPalette) => ({
@@ -125,6 +175,16 @@ export function toJson(p: Palette): string {
       },
       light: { ...group(p.light), chart: chart(p.data.light) },
       dark: { ...group(p.dark), chart: chart(p.data.dark) },
+      typography: {
+        fontFamily: Object.fromEntries(
+          (['display', 'body', 'mono'] as const).map((k) => [k, { $type: 'fontFamily', $value: fontStack(fontById(t[k])).split(', ').map((x) => x.replaceAll("'", '')) }]),
+        ),
+        fontSize: Object.fromEntries(scale(t).map((s) => [s.name, { $type: 'dimension', $value: rem(s.px) }])),
+        headingWeight: { $type: 'fontWeight', $value: headingWeight(t) },
+        headingTracking: { $type: 'dimension', $value: headingTracking(t) },
+        bodyLineHeight: { $type: 'number', $value: t.leading },
+        $extensions: { carmine: { base: t.base, ratio: t.ratio, stylesheet: fontsHref(fontsOf(t)) } },
+      },
     },
     null,
     2,
@@ -153,7 +213,7 @@ const SHADCN: [string, keyof Tokens][] = [
   ['ring', 'ring'],
 ];
 
-export function toShadcn(p: Palette): string {
+export function toShadcn(p: Palette, t: TypeInput = DEFAULT_TYPE): string {
   const body = (t: Tokens, d: DataPalette) =>
     [
       ...SHADCN.map(([name, key]) => `  --${name}: ${cssOklch(t[key])};`),
@@ -163,6 +223,7 @@ export function toShadcn(p: Palette): string {
     '/* Carmine palette for shadcn/ui (Tailwind v4). Replace the :root and .dark blocks in globals.css. */',
     `:root {\n  --radius: 0.625rem;\n${body(p.light, p.data.light)}\n}`,
     `.dark {\n${body(p.dark, p.data.dark)}\n}`,
+    `/* Fonts: ${fontLink(t)} */\n@theme inline {\n  --font-sans: ${fontStack(fontById(t.body))};\n  --font-serif: ${fontStack(fontById(t.display))};\n  --font-mono: ${fontStack(fontById(t.mono))};\n}`,
   ].join('\n\n');
 }
 
@@ -197,11 +258,54 @@ const CHART_RULES = `- Categorical colours are assigned to series in the order l
 - Thin bars with a small gap between them, 2px lines, hairline grid. Labels, values and legends use the text colours, not the series colour.
 - A legend whenever there are two or more series; label the one series that matters directly.`;
 
-export function toPrompt(p: Palette): string {
-  const failing = [...runChecks(p.light), ...runChecks(p.dark)].filter((r) => !r.pass).length;
-  return `# Colour system: ${colorName(p.roles.light.primary)}
+function typeSection(t: TypeInput): string {
+  const ratio = RATIOS.find((r) => r.value === t.ratio)?.label.toLowerCase();
+  const pairing = pairingOf(t);
+  return `## Typography
 
-You're helping me build UI for my project. Take every colour decision from the system below — it's an OKLCH palette from Carmine, with each text and UI pair verified against WCAG 2 and APCA, and chart colours checked for colour-blind separation.
+${pairing ? `Pairing: ${pairing.name}. ` : ''}Load the fonts in \`<head>\`:
+
+\`\`\`html
+${fontLink(t)}
+\`\`\`
+
+| Role | Family | Token | Used for |
+| --- | --- | --- | --- |
+| Headings | ${fontById(t.display).family} | \`--font-display\` | h1–h4, hero lines, big numbers in stat cards |
+| Body | ${fontById(t.body).family} | \`--font-body\` | paragraphs, UI labels, buttons, inputs, tables |
+| Code | ${fontById(t.mono).family} | \`--font-mono\` | code, keyboard keys, IDs and hashes |
+
+Scale: ${t.base}px body, ratio ${t.ratio}${ratio ? ` (${ratio})` : ''}.
+
+| Token | Size | Typical use |
+| --- | --- | --- |
+${scale(t)
+  .map((s) => `| \`--text-${s.name}\` | ${rem(s.px)} (${Math.round(s.px)}px) | ${SCALE_USE[s.name]} |`)
+  .join('\n')}
+
+1. Only these three families, and only sizes from the scale — no in-between values.
+2. Headings: \`--font-display\`, weight ${headingWeight(t)}, tracking ${headingTracking(t)}, line height 1.1; balance their wrapping (\`text-wrap: balance\`).
+3. Body: line height ${t.leading}, lines 60–75 characters wide (\`max-width: 68ch\`).
+4. Tabular numbers (\`font-variant-numeric: tabular-nums\`) wherever figures line up in columns.
+5. Weight and size carry hierarchy; don't add colour to do the same job.`;
+}
+
+const SCALE_USE: Record<string, string> = {
+  xs: 'captions, badges, table footnotes',
+  sm: 'labels, buttons, secondary text',
+  base: 'body text',
+  lg: 'lead paragraphs, card titles',
+  xl: 'h4, section labels',
+  '2xl': 'h3',
+  '3xl': 'h2',
+  '4xl': 'h1, hero',
+};
+
+export function toPrompt(p: Palette, t: TypeInput = DEFAULT_TYPE): string {
+  const failing = [...runChecks(p.light), ...runChecks(p.dark)].filter((r) => !r.pass).length;
+  return `# Design system: ${colorName(p.roles.light.primary)}
+
+You're helping me build UI for my project. Take every colour and type decision from the system below — it's an OKLCH palette from Carmine, with each text and UI pair verified against WCAG 2 and APCA, chart colours checked for colour-blind separation, and a type scale to match.
 
 ## Pigments
 
@@ -212,8 +316,10 @@ ${pigmentTable(p)}
 Add these custom properties to the global stylesheet. Light is the default; dark applies when \`<html>\` has \`data-theme="dark"\`.
 
 \`\`\`css
-${toCss(p, false)}
+${toCss(p, false, t)}
 \`\`\`
+
+${typeSection(t)}
 
 ## Where each token goes
 
@@ -236,7 +342,7 @@ ${toCss(p, false)}
 
 ## Constraints
 
-1. No colour literals in components — hex, rgb and named colours all go through a token.
+1. No colour or font literals in components — hex, rgb, named colours and font names all go through a token.
 2. Neutrals carry most of each screen. Keep colour to about a third of it and the accent to roughly a tenth.
 3. One primary button per view; everything else is secondary or a plain link.
 4. Respect \`prefers-color-scheme\` until the user picks a theme, then store their choice.
@@ -256,17 +362,17 @@ ${failing ? `\n⚠ ${failing} pair(s) miss their target. Avoid them for small te
 
 // ---------- dispatch ----------
 
-export function exportPalette(p: Palette, format: Format): string {
+export function exportPalette(p: Palette, format: Format, t: TypeInput = DEFAULT_TYPE): string {
   switch (format) {
     case 'prompt':
-      return toPrompt(p);
+      return toPrompt(p, t);
     case 'css':
-      return toCss(p);
+      return toCss(p, true, t);
     case 'tailwind':
-      return toTailwind(p);
+      return toTailwind(p, t);
     case 'shadcn':
-      return toShadcn(p);
+      return toShadcn(p, t);
     case 'json':
-      return toJson(p);
+      return toJson(p, t);
   }
 }

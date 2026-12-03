@@ -148,7 +148,7 @@
     --gutter: clamp(18px, 5cqi, 72px);
   }
   .small {
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
   .nav {
     display: flex;
@@ -158,9 +158,9 @@
   }
   .logo {
     font-family: var(--pv-display);
-    font-size: 24px;
-    font-weight: 600;
-    letter-spacing: -0.03em;
+    font-size: calc(24px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.11), 1.8));
+    font-weight: calc(600 + var(--pv-wshift));
+    letter-spacing: calc(-0.03em + var(--pv-track));
   }
   .nav ul {
     display: flex;
@@ -168,7 +168,7 @@
     margin: 0 0 0 auto;
     padding: 0;
     list-style: none;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   .nav a {
     color: var(--c-fg);
@@ -190,14 +190,14 @@
     justify-items: start;
   }
   h1 {
-    font-size: clamp(36px, 5.6cqi, 70px);
+    font-size: calc(clamp(36px, 5.6cqi, 70px) * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     line-height: 1;
     letter-spacing: -0.035em;
     max-width: 12ch;
   }
   .lede {
     max-width: 44ch;
-    font-size: 17px;
+    font-size: calc(17px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.56), 1.8));
   }
   .facts {
     display: flex;
@@ -259,7 +259,7 @@
     margin-bottom: 20px;
   }
   h2 {
-    font-size: clamp(28px, 3.6cqi, 42px);
+    font-size: calc(clamp(28px, 3.6cqi, 42px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.8), 1.8));
   }
   .courses {
     display: flex;
@@ -273,7 +273,7 @@
     background: transparent;
     color: var(--c-fg);
     font: inherit;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
     cursor: pointer;
   }
   .courses button.on {
@@ -301,7 +301,7 @@
     width: 100%;
   }
   .dish-line h3 {
-    font-size: 20px;
+    font-size: calc(20px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.29), 1.8));
   }
   .leader {
     flex: 1;
@@ -346,7 +346,7 @@
   }
   legend {
     margin-bottom: 8px;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
     font-weight: 550;
   }
   .times {
@@ -362,7 +362,7 @@
     background: var(--c-bg);
     color: var(--c-fg);
     font: inherit;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
     font-variant-numeric: tabular-nums;
     cursor: pointer;
   }
@@ -393,7 +393,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-b));
   }
   th,
   td {
@@ -414,7 +414,7 @@
     background: var(--c-surface);
   }
   .foot .logo {
-    font-size: 18px;
+    font-size: calc(18px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.82), 1.8));
   }
 
   @container (max-width: 860px) {

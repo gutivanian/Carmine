@@ -144,11 +144,17 @@ check('locked primary survives mix', (await primaryHex()) === p0);
 const other = (await hashParam(page, 'l')).slice(18);
 await mixBtn.click();
 check('unlocked pigments still change', (await hashParam(page, 'l')).slice(18) !== other);
+const typeLock = page.locator('.desk .type button[aria-pressed]');
+await typeLock.click(); // Mix also changes type unless it's locked
 await setBtn('Single').click();
-check('Single + locked primary disables Mix', await mixBtn.isDisabled());
+check('Single + locked primary + locked type disables Mix', await mixBtn.isDisabled());
 check('…and explains why', (await page.locator('.mix-hint.stuck').count()) === 1);
+await typeLock.click();
+check('unlocked type alone re-enables Mix', !(await mixBtn.isDisabled()));
+await typeLock.click();
 await lockBtn('Primary').click();
 check('unlock re-enables Mix', !(await mixBtn.isDisabled()));
+await typeLock.click();
 await setBtn('Trio').click();
 // keyboard users: Tab onto a lock, Space must toggle it (not mix)
 await lockBtn('Accent').focus();
@@ -322,20 +328,92 @@ await page.reload({ waitUntil: 'networkidle' });
 check('saved list survives reload', (await stored()).length === savedBefore);
 await page.keyboard.press('Escape');
 
+// ---------- type ----------
+{
+  const type = page.locator('.desk .type');
+  const row = (label) => type.locator('label.row', { hasText: label }).locator('select');
+  const pvStyle = (sel, prop) => page.evaluate(([sel, prop]) => getComputedStyle(document.querySelector(sel))[prop], [sel, prop]);
+  await page.selectOption('label[title="Sample site"] select', 'product');
+  const reset = type.locator('button[title="Reset type"]');
+  if (await reset.isEnabled()) await reset.click();
+  check('type: default leaves the hash alone', (await hashParam(page, 'f')) === null && (await hashParam(page, 'ty')) === null);
+  check('type: default body is 15px', (await pvStyle('.pv', 'fontSize')) === '15px');
+
+  await row('Pairing').selectOption('editorial');
+  await sleep(150);
+  check('type: pairing goes into the hash', (await hashParam(page, 'f')) === 'playfair.source-serif.plex-mono');
+  check('type: headings use the display family', (await pvStyle('.pv h1', 'fontFamily')).includes('Playfair Display'));
+  check('type: body uses the body family', (await pvStyle('.pv', 'fontFamily')).includes('Source Serif 4'));
+  check('type: font stylesheet requested', (await page.locator('link[data-font="playfair"]').count()) === 1);
+  await page.evaluate(() => document.fonts.ready);
+  check('type: display font actually loads', await page.evaluate(() => document.fonts.check('600 32px "Playfair Display"')));
+
+  await row('Headings').selectOption('bebas');
+  check('type: custom mix shows as Custom', (await row('Pairing').inputValue()) === '');
+  check('type: one-weight family disables Weight', await type.locator('.slider', { hasText: 'Weight' }).locator('input').isDisabled());
+  await page.keyboard.press('Control+z');
+  check('type: undo restores the family', (await hashParam(page, 'f')) === 'playfair.source-serif.plex-mono');
+
+  // sliders: type-and-wait like a person would
+  const size = type.locator('.slider', { hasText: 'Size' }).locator('input');
+  await size.focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await sleep(200);
+  check('type: Size slider scales body text', (await pvStyle('.pv', 'fontSize')) === '18px', await pvStyle('.pv', 'fontSize'));
+  check('type: Size readout follows', (await type.locator('.slider', { hasText: 'Size' }).locator('output').textContent()) === '18px');
+  const h1Before = parseFloat(await pvStyle('.pv h1', 'fontSize'));
+  await row('Scale').selectOption('1.5');
+  await sleep(150);
+  const h1After = parseFloat(await pvStyle('.pv h1', 'fontSize'));
+  check('type: bigger ratio grows headings', h1After > h1Before * 1.1, `${h1Before} → ${h1After}`);
+  check('type: scale goes into the hash', (await hashParam(page, 'ty'))?.startsWith('18.1500.'));
+  const leading = type.locator('.slider', { hasText: 'Leading' }).locator('input');
+  await leading.focus();
+  await page.keyboard.press('ArrowRight');
+  await sleep(150);
+  check('type: Leading slider changes body line height', parseFloat(await pvStyle('.pv', 'lineHeight')) / 18 > 1.62);
+  await page.screenshot({ path: `${OUT}/type-editorial.png` });
+
+  // share link round trip
+  const hash = await page.evaluate(() => location.hash);
+  const p2 = await ctx.newPage();
+  await p2.goto(BASE + '/' + hash, { waitUntil: 'networkidle' });
+  check('type: share link restores fonts and scale', (await p2.evaluate(() => getComputedStyle(document.querySelector('.pv')).fontSize)) === '18px' && (await p2.evaluate(() => getComputedStyle(document.querySelector('.pv h1')).fontFamily)).includes('Playfair'));
+  await p2.close();
+
+  // mix + lock
+  const f0 = await hashParam(page, 'f');
+  await mixBtn.click();
+  check('type: Mix changes the pairing', (await hashParam(page, 'f')) !== f0);
+  const f1 = await hashParam(page, 'f');
+  await typeLock.click();
+  await mixBtn.click();
+  check('type: locked type survives Mix', (await hashParam(page, 'f')) === f1);
+  await typeLock.click();
+
+  // exports carry the type
+  await page.locator('header.top button.copy').click();
+  await sleep(200);
+  const brief = await page.evaluate(() => navigator.clipboard.readText());
+  check('type: prompt names the fonts and the link', brief.includes('## Typography') && brief.includes('fonts.googleapis.com/css2?family='));
+  await reset.click();
+  check('type: reset clears the hash', (await hashParam(page, 'f')) === null && (await hashParam(page, 'ty')) === null);
+}
+
 // ---------- prompt / export ----------
 await page.locator('header.top button.copy').click();
 await sleep(200);
 const clip1 = await page.evaluate(() => navigator.clipboard.readText());
-check('Prompt copies markdown brief', clip1.startsWith('# Colour system') && clip1.includes('--c-primary-solid'), clip1.slice(0, 40));
+check('Prompt copies markdown brief', clip1.startsWith('# Design system') && clip1.includes('## Typography') && clip1.includes('--c-primary-solid'), clip1.slice(0, 40));
 await page.locator('header.top button', { hasText: 'Export' }).click();
 const dlg = page.locator('dialog[aria-labelledby=export-title]');
 check('export opens', await dlg.isVisible());
 for (const [label, needles] of [
-  ['AI prompt', ['# Colour system', '## Charts', 'Categorical (series 1 → 8)']],
-  ['CSS', [':root {', '--c-cat-1:', '--c-seq-7:', '--c-div-7:']],
-  ['Tailwind', ['@theme inline', '--color-cat-8: var(--c-cat-8)']],
+  ['AI prompt', ['# Design system', '## Typography', '## Charts', 'Categorical (series 1 → 8)']],
+  ['CSS', [':root {', '--font-display:', '--text-4xl:', '--c-cat-1:', '--c-seq-7:', '--c-div-7:']],
+  ['Tailwind', ['@theme inline', '--color-cat-8: var(--c-cat-8)', '--font-display:', '--text-2xl:']],
   ['shadcn', ['--primary-foreground', '--chart-5:']],
-  ['JSON', ['"$type": "color"', '"categorical"']],
+  ['JSON', ['"$type": "color"', '"categorical"', '"fontFamily"']],
 ]) {
   await dlg.locator('[role=radio]', { hasText: label }).click();
   const txt = await dlg.locator('pre').textContent();

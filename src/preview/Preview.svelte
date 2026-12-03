@@ -1,6 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { fontById, FONT_ROLES } from '../../shared/type.ts';
   import { measureCoverage } from '../lib/coverage.ts';
+  import { ensureFont } from '../lib/fonts.ts';
   import { SPOT_SELECTORS } from '../lib/spots.ts';
   import { studio } from '../lib/studio.svelte.ts';
   import Page from './Page.svelte';
@@ -28,6 +30,7 @@
     // Re-measure when anything that changes what's painted changes.
     void studio.template;
     void studio.palette;
+    void studio.typeStyle;
     void studio.split;
     void studio.deskOpen;
     tick().then(remeasure);
@@ -41,6 +44,12 @@
       window.removeEventListener('resize', remeasure);
       cancelAnimationFrame(frame);
     };
+  });
+
+  $effect(() => {
+    for (const role of FONT_ROLES) ensureFont(fontById(studio.type[role]));
+    // Web fonts change line wraps and so what's painted: measure again once they're in.
+    document.fonts.ready.then(remeasure);
   });
 
   // ---------- trace: outline every element using the hovered pigment ----------

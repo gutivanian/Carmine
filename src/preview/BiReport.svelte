@@ -236,10 +236,10 @@
     gap: 16px;
     padding: 18px clamp(14px, 3cqi, 28px) 32px;
     background: var(--c-bg);
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   .small {
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--fs-b));
   }
   .top {
     display: flex;
@@ -250,7 +250,7 @@
   }
   h1 {
     font-family: var(--pv-body);
-    font-size: 22px;
+    font-size: calc(22px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.72), 1.8));
     font-weight: 650;
     letter-spacing: -0.02em;
   }
@@ -297,7 +297,7 @@
     background: transparent;
     color: var(--c-muted);
     font: inherit;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
     font-weight: 600;
     cursor: pointer;
   }
@@ -308,7 +308,7 @@
   .slicer {
     display: grid;
     gap: 3px;
-    font-size: 12px;
+    font-size: calc(12px * var(--fs-b));
     color: var(--c-muted);
   }
   .slicer .input {
@@ -340,12 +340,12 @@
   }
   .kpi-v {
     font-family: var(--pv-body);
-    font-size: 26px;
+    font-size: calc(26px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.46), 1.8));
     font-weight: 650;
     letter-spacing: -0.03em;
   }
   .kpi-d {
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--fs-b));
     font-weight: 600;
   }
   .kpi-d.good {
@@ -387,7 +387,7 @@
   }
   h2 {
     font-family: var(--pv-body);
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-b));
     font-weight: 650;
     letter-spacing: -0.01em;
   }
@@ -398,7 +398,7 @@
     margin: 0 0 8px;
     padding: 0;
     list-style: none;
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--fs-b));
     color: var(--c-muted);
   }
   .card-head .legend {
@@ -426,7 +426,7 @@
     stroke: var(--c-border-strong);
   }
   .axis {
-    font-size: 11px;
+    font-size: calc(11px * var(--fs-b));
     fill: var(--c-muted);
     font-variant-numeric: tabular-nums;
   }
@@ -446,7 +446,7 @@
   .end-label,
   .val,
   .cat {
-    font-size: 11.5px;
+    font-size: calc(11.5px * var(--fs-b));
     fill: var(--c-fg);
     font-variant-numeric: tabular-nums;
   }
@@ -462,7 +462,7 @@
     gap: 8px;
   }
   .cat-label {
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--fs-b));
   }
   .stack {
     display: flex;
@@ -487,7 +487,7 @@
     border-radius: 4px;
     background: color-mix(in oklch, var(--c-surface) 82%, transparent);
     color: var(--c-fg);
-    font-size: 11px;
+    font-size: calc(11px * var(--fs-b));
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -498,7 +498,7 @@
     gap: 2px;
   }
   .axis-h {
-    font-size: 11px;
+    font-size: calc(11px * var(--fs-b));
     color: var(--c-muted);
     text-align: center;
     align-self: center;
@@ -541,7 +541,7 @@
     white-space: nowrap;
   }
   thead th {
-    font-size: 12px;
+    font-size: calc(12px * var(--fs-b));
     font-weight: 600;
     color: var(--c-muted);
   }

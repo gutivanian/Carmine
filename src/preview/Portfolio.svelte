@@ -74,7 +74,7 @@
     --gutter: clamp(18px, 6cqi, 96px);
   }
   .small {
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
   .nav {
     display: flex;
@@ -108,7 +108,7 @@
     background: currentColor;
   }
   h1 {
-    font-size: clamp(38px, 6.6cqi, 92px);
+    font-size: calc(clamp(38px, 6.6cqi, 92px) * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     line-height: 1;
     letter-spacing: -0.04em;
     max-width: 14ch;
@@ -118,7 +118,7 @@
   }
   .lede {
     max-width: 52ch;
-    font-size: 18px;
+    font-size: calc(18px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.82), 1.8));
     color: var(--c-muted);
   }
 
@@ -152,7 +152,7 @@
     justify-items: start;
   }
   .copy h2 {
-    font-size: clamp(26px, 3.4cqi, 40px);
+    font-size: calc(clamp(26px, 3.4cqi, 40px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.53), 1.8));
   }
   .copy h2 a {
     display: inline-flex;
@@ -170,12 +170,12 @@
     background: var(--c-surface);
   }
   .about h2 {
-    font-size: 30px;
+    font-size: calc(30px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.11), 1.8));
     margin-bottom: 14px;
   }
   .about p {
     max-width: 52ch;
-    font-size: 16px;
+    font-size: calc(16px * var(--fs-b));
   }
   .career {
     margin: 0;
@@ -200,12 +200,12 @@
     padding: clamp(48px, 8cqi, 120px) var(--gutter);
   }
   .contact h2 {
-    font-size: clamp(30px, 5cqi, 64px);
+    font-size: calc(clamp(30px, 5cqi, 64px) * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     letter-spacing: -0.035em;
   }
   .mail {
     font-family: var(--pv-display);
-    font-size: clamp(22px, 3cqi, 34px);
+    font-size: calc(clamp(22px, 3cqi, 34px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.8), 1.8));
   }
   .cta {
     display: flex;

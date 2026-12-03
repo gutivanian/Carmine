@@ -111,7 +111,7 @@
     --gutter: clamp(18px, 5cqi, 72px);
   }
   .small {
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
   .mast {
     padding: 14px var(--gutter) 0;
@@ -134,10 +134,10 @@
   .title {
     margin: 10px 0 6px;
     font-family: var(--pv-display);
-    font-size: clamp(40px, 9cqi, 112px);
-    font-weight: 600;
+    font-size: calc(clamp(40px, 9cqi, 112px) * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
+    font-weight: calc(600 + var(--pv-wshift));
     line-height: 1;
-    letter-spacing: -0.045em;
+    letter-spacing: calc(-0.045em + var(--pv-track));
   }
   nav {
     display: flex;
@@ -146,7 +146,7 @@
     gap: 4px 24px;
     padding: 12px 0;
     border-top: 1px solid var(--c-border);
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   nav a {
     color: var(--c-fg);
@@ -174,12 +174,12 @@
     justify-items: start;
   }
   h1 {
-    font-size: clamp(30px, 4.4cqi, 54px);
+    font-size: calc(clamp(30px, 4.4cqi, 54px) * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     line-height: 1.05;
     letter-spacing: -0.03em;
   }
   .lede {
-    font-size: 17px;
+    font-size: calc(17px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.56), 1.8));
   }
 
   .columns {
@@ -209,7 +209,7 @@
   }
   .story h2 {
     margin: 10px 0 6px;
-    font-size: 20px;
+    font-size: calc(20px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.29), 1.8));
     line-height: 1.15;
   }
   .story h2 a {
@@ -224,7 +224,7 @@
     border-left: 1px solid var(--c-border);
   }
   .side-title {
-    font-size: 18px;
+    font-size: calc(18px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.82), 1.8));
     margin-bottom: 12px;
   }
   .side ol {
@@ -238,8 +238,8 @@
     display: grid;
     grid-template-columns: 28px minmax(0, 1fr);
     gap: 8px;
-    font-size: 15px;
-    line-height: 1.35;
+    font-size: calc(15px * var(--fs-b));
+    line-height: calc(1.35 + var(--pv-lshift));
   }
   .side li a {
     color: var(--c-fg);
@@ -247,8 +247,8 @@
   }
   .n {
     font-family: var(--pv-display);
-    font-size: 24px;
-    font-weight: 600;
+    font-size: calc(24px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.11), 1.8));
+    font-weight: calc(600 + var(--pv-wshift));
     line-height: 1;
     color: var(--c-accent-text);
   }
@@ -261,21 +261,21 @@
     background: var(--c-surface);
   }
   .excerpt h2 {
-    font-size: clamp(24px, 3cqi, 34px);
+    font-size: calc(clamp(24px, 3cqi, 34px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.95), 1.8));
   }
   .excerpt-body {
     display: grid;
     gap: 16px;
     max-width: 62ch;
-    font-size: 17px;
-    line-height: 1.7;
+    font-size: calc(17px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.56), 1.8));
+    line-height: calc(1.7 + var(--pv-lshift));
   }
   blockquote {
     margin: 8px 0 0;
     padding-top: 16px;
     border-top: 1px solid var(--c-border-strong);
     font-family: var(--pv-display);
-    font-size: clamp(22px, 2.6cqi, 30px);
+    font-size: calc(clamp(22px, 2.6cqi, 30px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.46), 1.8));
     line-height: 1.2;
     color: var(--c-secondary-text);
   }
@@ -289,7 +289,7 @@
     padding: clamp(32px, 5cqi, 56px) var(--gutter);
   }
   .letter h2 {
-    font-size: 26px;
+    font-size: calc(26px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.46), 1.8));
   }
   .letter form {
     display: flex;
@@ -307,8 +307,8 @@
   }
   .foot-title {
     font-family: var(--pv-display);
-    font-size: 18px;
-    font-weight: 600;
+    font-size: calc(18px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.82), 1.8));
+    font-weight: calc(600 + var(--pv-wshift));
   }
   .links {
     display: flex;
@@ -339,7 +339,7 @@
       gap: 14px;
     }
     .story h2 {
-      font-size: 17px;
+      font-size: calc(17px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.56), 1.8));
     }
   }
   @container (max-width: 520px) {

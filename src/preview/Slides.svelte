@@ -116,7 +116,7 @@
     background: var(--c-raised);
   }
   .deck-note {
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
     color: var(--c-muted);
   }
   .slide {
@@ -148,21 +148,21 @@
     gap: 1.6cqi;
   }
   .kicker {
-    font-size: 1.8cqi;
+    font-size: calc(1.8cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.82), 1.8));
     font-weight: 600;
     color: var(--c-primary-text);
   }
   .title h1 {
-    font-size: 6.4cqi;
+    font-size: calc(6.4cqi * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     line-height: 1;
   }
   .sub {
-    font-size: 2.3cqi;
+    font-size: calc(2.3cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.92), 1.8));
     color: var(--c-fg);
   }
   .meta {
     margin-top: 2cqi;
-    font-size: 1.5cqi;
+    font-size: calc(1.5cqi * var(--fs-b));
     color: var(--c-muted);
   }
   .title-art {
@@ -193,18 +193,18 @@
     color: var(--c-primary-fg);
   }
   .section h2 {
-    font-size: 5.6cqi;
+    font-size: calc(5.6cqi * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     line-height: 1.05;
     max-width: 16ch;
     color: var(--c-primary-fg);
   }
   .section-n {
     font-family: var(--pv-mono);
-    font-size: 1.8cqi;
+    font-size: calc(1.8cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.82), 1.8));
     opacity: 0.85;
   }
   .section-sub {
-    font-size: 2.2cqi;
+    font-size: calc(2.2cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.72), 1.8));
     max-width: 44ch;
     opacity: 0.92;
   }
@@ -217,7 +217,7 @@
     align-items: center;
   }
   .content h2 {
-    font-size: 4cqi;
+    font-size: calc(4cqi * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     line-height: 1.08;
     margin-bottom: 3cqi;
   }
@@ -227,8 +227,8 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 2cqi;
-    line-height: 1.4;
+    font-size: calc(2cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.29), 1.8));
+    line-height: calc(1.4 + var(--pv-lshift));
   }
   .points li {
     position: relative;
@@ -249,7 +249,7 @@
   }
   .source {
     margin-top: 3cqi;
-    font-size: 1.3cqi;
+    font-size: calc(1.3cqi * var(--fs-b));
     color: var(--c-muted);
   }
   .content-art {
@@ -270,11 +270,11 @@
     gap: 1.6cqi;
   }
   .chart-head h2 {
-    font-size: 3.6cqi;
+    font-size: calc(3.6cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.92), 1.8));
   }
   .takeaway {
     margin-top: 0.8cqi;
-    font-size: 1.9cqi;
+    font-size: calc(1.9cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.06), 1.8));
     color: var(--c-muted);
   }
   .legend {
@@ -283,7 +283,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 1.5cqi;
+    font-size: calc(1.5cqi * var(--fs-b));
   }
   .legend li {
     display: inline-flex;
@@ -312,13 +312,13 @@
   .cat,
   .direct {
     font-family: var(--pv-body);
-    font-size: 12px;
+    font-size: calc(12px * var(--fs-b));
     fill: var(--c-muted);
     font-variant-numeric: tabular-nums;
   }
   .cat {
     fill: var(--c-fg);
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
   .direct {
     fill: var(--c-fg);
@@ -335,7 +335,7 @@
   }
   .hero-n {
     font-family: var(--pv-body);
-    font-size: 16cqi;
+    font-size: calc(16cqi * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     font-weight: 650;
     letter-spacing: -0.05em;
     line-height: 0.95;
@@ -343,7 +343,7 @@
   }
   .hero-l {
     margin-top: 1.4cqi;
-    font-size: 2.4cqi;
+    font-size: calc(2.4cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.11), 1.8));
   }
   .tiles {
     display: grid;
@@ -359,13 +359,13 @@
     background: var(--c-bg);
   }
   .tile-n {
-    font-size: 3.6cqi;
+    font-size: calc(3.6cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.92), 1.8));
     font-weight: 650;
     letter-spacing: -0.03em;
     line-height: 1.1;
   }
   .tile-l {
-    font-size: 1.6cqi;
+    font-size: calc(1.6cqi * var(--fs-b));
     color: var(--c-muted);
   }
 
@@ -379,12 +379,12 @@
     color: var(--c-secondary-fg);
   }
   .close h2 {
-    font-size: 5cqi;
+    font-size: calc(5cqi * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     max-width: 14ch;
     color: var(--c-secondary-fg);
   }
   .close p {
-    font-size: 2cqi;
+    font-size: calc(2cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.29), 1.8));
     opacity: 0.9;
   }
 </style>

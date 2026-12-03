@@ -153,7 +153,7 @@
     padding: 16px clamp(14px, 3cqi, 32px) 0;
   }
   .small {
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
   .bar {
     display: flex;
@@ -163,9 +163,9 @@
   }
   .hello {
     font-family: var(--pv-display);
-    font-size: 24px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-size: calc(24px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.11), 1.8));
+    font-weight: calc(600 + var(--pv-wshift));
+    letter-spacing: calc(-0.02em + var(--pv-track));
   }
   .round {
     position: relative;
@@ -210,9 +210,9 @@
   }
   .amount {
     font-family: var(--pv-display);
-    font-size: clamp(40px, 6cqi, 52px);
-    font-weight: 600;
-    letter-spacing: -0.04em;
+    font-size: calc(clamp(40px, 6cqi, 52px) * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
+    font-weight: calc(600 + var(--pv-wshift));
+    letter-spacing: calc(-0.04em + var(--pv-track));
     line-height: 1.1;
   }
   .amount span {
@@ -234,7 +234,7 @@
     background: none;
     color: inherit;
     font: inherit;
-    font-size: 12px;
+    font-size: calc(12px * var(--fs-b));
     cursor: pointer;
   }
   .ic {
@@ -262,7 +262,7 @@
   }
   h2 {
     font-family: var(--pv-body);
-    font-size: 16px;
+    font-size: calc(16px * var(--fs-b));
     font-weight: 650;
     letter-spacing: -0.01em;
   }
@@ -278,12 +278,12 @@
   }
   .donut-n {
     font-family: var(--pv-display);
-    font-size: 15px;
-    font-weight: 600;
+    font-size: calc(15px * var(--fs-b));
+    font-weight: calc(600 + var(--pv-wshift));
     fill: var(--c-fg);
   }
   .donut-l {
-    font-size: 9px;
+    font-size: calc(9px * var(--fs-b));
     fill: var(--c-muted);
   }
   .legend {
@@ -292,7 +292,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   .legend li {
     display: flex;
@@ -353,7 +353,7 @@
   .who {
     display: grid;
     min-width: 0;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   .who strong {
     white-space: nowrap;
@@ -375,7 +375,7 @@
     display: flex;
     justify-content: space-between;
     gap: 8px;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   .bar-track {
     height: 8px;
@@ -415,7 +415,7 @@
     background: none;
     color: var(--c-muted);
     font: inherit;
-    font-size: 11px;
+    font-size: calc(11px * var(--fs-b));
     cursor: pointer;
   }
   .tabs button.on {

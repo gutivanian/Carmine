@@ -229,10 +229,10 @@
     display: grid;
     grid-template-columns: 228px minmax(0, 1fr);
     min-height: 760px;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   .small {
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
   .sr-only {
     position: absolute;
@@ -260,9 +260,9 @@
   }
   .logo {
     font-family: var(--pv-display);
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-size: calc(20px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.29), 1.8));
+    font-weight: calc(600 + var(--pv-wshift));
+    letter-spacing: calc(-0.02em + var(--pv-track));
   }
   .side ul {
     display: grid;
@@ -301,7 +301,7 @@
     border-radius: 999px;
     background: var(--c-primary-solid);
     color: var(--c-primary-fg);
-    font-size: 12px;
+    font-size: calc(12px * var(--fs-b));
     font-weight: 600;
     text-align: center;
   }
@@ -315,8 +315,8 @@
   }
   .me > span:last-child {
     display: grid;
-    line-height: 1.3;
-    font-size: 13px;
+    line-height: calc(1.3 + var(--pv-lshift));
+    font-size: calc(13px * var(--fs-b));
   }
   .avatar {
     display: grid;
@@ -326,7 +326,7 @@
     border-radius: 999px;
     background: var(--c-secondary-solid);
     color: var(--c-secondary-fg);
-    font-size: 12px;
+    font-size: calc(12px * var(--fs-b));
     font-weight: 600;
     flex: none;
   }
@@ -374,7 +374,7 @@
     flex-wrap: wrap;
   }
   h1 {
-    font-size: clamp(26px, 3.2cqi, 34px);
+    font-size: calc(clamp(26px, 3.2cqi, 34px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.11), 1.8));
   }
   .range {
     display: inline-flex;
@@ -392,7 +392,7 @@
     background: transparent;
     color: var(--c-muted);
     font: inherit;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
     font-weight: 550;
     cursor: pointer;
   }
@@ -420,13 +420,13 @@
   }
   .stats strong {
     font-family: var(--pv-display);
-    font-size: 30px;
-    font-weight: 600;
-    letter-spacing: -0.03em;
+    font-size: calc(30px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.11), 1.8));
+    font-weight: calc(600 + var(--pv-wshift));
+    letter-spacing: calc(-0.03em + var(--pv-track));
     line-height: 1.1;
   }
   .delta {
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
     font-weight: 550;
   }
   .delta.up {
@@ -460,7 +460,7 @@
     gap: 12px;
   }
   h2 {
-    font-size: 19px;
+    font-size: calc(19px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.06), 1.8));
   }
   .legend {
     display: flex;
@@ -489,7 +489,7 @@
     display: block;
   }
   .axis {
-    font-size: 11px;
+    font-size: calc(11px * var(--fs-b));
     fill: var(--c-muted);
     font-family: var(--pv-mono);
   }
@@ -548,7 +548,7 @@
     background: var(--c-surface);
     color: var(--c-muted);
     font-weight: 550;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
   tbody th {
     font-weight: 550;
@@ -558,7 +558,7 @@
   }
   .mono {
     font-family: var(--pv-mono);
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
   .r {
     text-align: right;
@@ -640,7 +640,7 @@
       display: none;
     }
     .stats strong {
-      font-size: 24px;
+      font-size: calc(24px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.11), 1.8));
     }
     .pager {
       flex-direction: column;

@@ -129,7 +129,7 @@
 
 <style>
   .small {
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
   code {
     font-family: var(--pv-mono);
@@ -151,7 +151,7 @@
     align-items: center;
     gap: 8px;
     font-weight: 650;
-    font-size: 16px;
+    font-size: calc(16px * var(--fs-b));
     white-space: nowrap;
   }
   .glyph {
@@ -190,7 +190,7 @@
     border: 1px solid var(--c-border-strong);
     border-radius: 4px;
     font-family: var(--pv-mono);
-    font-size: 12px;
+    font-size: calc(12px * var(--fs-b));
   }
 
   .body {
@@ -208,7 +208,7 @@
   }
   .group {
     margin: 14px 0 6px;
-    font-size: 12px;
+    font-size: calc(12px * var(--fs-b));
     font-weight: 650;
     color: var(--c-muted);
   }
@@ -224,7 +224,7 @@
     padding: 6px 10px;
     border-radius: 7px;
     color: var(--c-fg);
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
     text-decoration: none;
   }
   .side a:hover {
@@ -253,18 +253,18 @@
   }
   h1 {
     font-family: var(--pv-body);
-    font-size: clamp(30px, 3.6cqi, 40px);
+    font-size: calc(clamp(30px, 3.6cqi, 40px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.8), 1.8));
     font-weight: 700;
     letter-spacing: -0.025em;
   }
   h2 {
     margin-top: 12px;
     font-family: var(--pv-body);
-    font-size: 22px;
+    font-size: calc(22px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.72), 1.8));
     font-weight: 650;
   }
   .lede {
-    font-size: 17px;
+    font-size: calc(17px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.56), 1.8));
     color: var(--c-muted);
   }
   .callout {
@@ -273,7 +273,7 @@
     gap: 12px;
     padding: 14px 16px;
     border-radius: 10px;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   .callout p {
     color: var(--c-fg);
@@ -325,8 +325,8 @@
     padding: 16px;
     overflow-x: auto;
     font-family: var(--pv-mono);
-    font-size: 13px;
-    line-height: 1.7;
+    font-size: calc(13px * var(--fs-b));
+    line-height: calc(1.7 + var(--pv-lshift));
   }
   pre code {
     padding: 0;
@@ -359,7 +359,7 @@
     width: 100%;
     min-width: 560px;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   th,
   td {
@@ -371,7 +371,7 @@
   thead th {
     background: var(--c-surface);
     font-weight: 600;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
     color: var(--c-muted);
   }
   tbody tr:last-child td {
@@ -379,7 +379,7 @@
   }
   .mono {
     font-family: var(--pv-mono);
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
 
   .feedback {

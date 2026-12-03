@@ -19,7 +19,7 @@
   let copiedTimer: ReturnType<typeof setTimeout>;
 
   const info = $derived(FORMAT_INFO[format]);
-  const text = $derived(open ? exportPalette(studio.palette, format) : '');
+  const text = $derived(open ? exportPalette(studio.palette, format, studio.type) : '');
 
   $effect(() => {
     if (open && !dialog.open) dialog.showModal();

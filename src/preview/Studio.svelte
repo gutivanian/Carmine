@@ -166,7 +166,7 @@
     --gutter: clamp(20px, 5cqi, 72px);
   }
   .small {
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
 
   .nav {
@@ -177,9 +177,9 @@
   }
   .logo {
     font-family: var(--pv-display);
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-size: calc(22px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.72), 1.8));
+    font-weight: calc(600 + var(--pv-wshift));
+    letter-spacing: calc(-0.02em + var(--pv-track));
     white-space: nowrap;
   }
   .links {
@@ -188,7 +188,7 @@
     margin: 0 0 0 auto;
     padding: 0;
     list-style: none;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   .links a {
     color: var(--c-fg);
@@ -209,7 +209,7 @@
     padding: clamp(48px, 9cqi, 140px) var(--gutter) clamp(48px, 7cqi, 96px);
   }
   h1 {
-    font-size: clamp(44px, 7.6cqi, 112px);
+    font-size: calc(clamp(44px, 7.6cqi, 112px) * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     line-height: 0.98;
     letter-spacing: -0.045em;
     font-weight: 600;
@@ -240,7 +240,7 @@
     margin-bottom: 28px;
   }
   h2 {
-    font-size: clamp(28px, 3.8cqi, 46px);
+    font-size: calc(clamp(28px, 3.8cqi, 46px) * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     letter-spacing: -0.03em;
   }
   .work-grid {
@@ -292,9 +292,9 @@
     align-items: center;
     gap: 6px;
     font-family: var(--pv-display);
-    font-size: 22px;
-    font-weight: 560;
-    letter-spacing: -0.02em;
+    font-size: calc(22px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.72), 1.8));
+    font-weight: calc(560 + var(--pv-wshift));
+    letter-spacing: calc(-0.02em + var(--pv-track));
   }
 
   .services {
@@ -314,7 +314,7 @@
     border-top: 1px solid var(--c-border);
   }
   .services h3 {
-    font-size: clamp(22px, 2.4cqi, 28px);
+    font-size: calc(clamp(22px, 2.4cqi, 28px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.29), 1.8));
   }
   .tags {
     display: flex;
@@ -361,7 +361,7 @@
     font-weight: 600;
   }
   .process h3 {
-    font-size: 22px;
+    font-size: calc(22px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.72), 1.8));
   }
 
   .team ul {
@@ -383,9 +383,9 @@
     margin-bottom: 12px;
     border-radius: 12px;
     font-family: var(--pv-display);
-    font-size: clamp(28px, 4cqi, 48px);
-    font-weight: 600;
-    letter-spacing: -0.03em;
+    font-size: calc(clamp(28px, 4cqi, 48px) * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
+    font-weight: calc(600 + var(--pv-wshift));
+    letter-spacing: calc(-0.03em + var(--pv-track));
   }
   .portrait.primary {
     background: var(--c-primary-solid);
@@ -432,7 +432,7 @@
   }
   legend {
     margin-bottom: 8px;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
     font-weight: 550;
   }
   .chips {
@@ -447,7 +447,7 @@
     padding: 0 14px;
     border: 1px solid var(--c-border-strong);
     border-radius: 999px;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
     white-space: nowrap;
     cursor: pointer;
     transition:
@@ -479,10 +479,10 @@
   }
   .statement {
     font-family: var(--pv-display);
-    font-size: clamp(32px, 6cqi, 84px);
+    font-size: calc(clamp(32px, 6cqi, 84px) * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     line-height: 1;
-    letter-spacing: -0.04em;
-    font-weight: 600;
+    letter-spacing: calc(-0.04em + var(--pv-track));
+    font-weight: calc(600 + var(--pv-wshift));
     max-width: 14ch;
   }
   .foot-row {

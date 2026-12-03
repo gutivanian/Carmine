@@ -285,7 +285,7 @@
     --gutter: clamp(20px, 5cqi, 64px);
   }
   .small {
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
 
   /* nav */
@@ -298,9 +298,9 @@
   }
   .logo {
     font-family: var(--pv-display);
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-size: calc(22px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.72), 1.8));
+    font-weight: calc(600 + var(--pv-wshift));
+    letter-spacing: calc(-0.02em + var(--pv-track));
     white-space: nowrap;
   }
   .links {
@@ -309,7 +309,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   .links a {
     color: var(--c-muted);
@@ -351,14 +351,14 @@
     gap: 8px;
   }
   h1 {
-    font-size: clamp(38px, 6.4cqi, 76px);
+    font-size: calc(clamp(38px, 6.4cqi, 76px) * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     line-height: 1.02;
     letter-spacing: -0.035em;
     font-weight: 600;
     max-width: 12ch;
   }
   .lede {
-    font-size: clamp(16px, 1.6cqi, 18px);
+    font-size: calc(clamp(16px, 1.6cqi, 18px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.56), 1.8));
     max-width: 46ch;
   }
   .cta {
@@ -384,11 +384,11 @@
     margin-bottom: 28px;
   }
   h2 {
-    font-size: clamp(26px, 3.4cqi, 38px);
+    font-size: calc(clamp(26px, 3.4cqi, 38px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.4), 1.8));
   }
   .section-head a {
     white-space: nowrap;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   .products {
     display: grid;
@@ -419,7 +419,7 @@
     gap: 12px;
   }
   .product h3 {
-    font-size: 18px;
+    font-size: calc(18px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.82), 1.8));
   }
   .price {
     font-weight: 600;
@@ -452,9 +452,9 @@
   }
   blockquote p {
     font-family: var(--pv-display);
-    font-size: clamp(22px, 2.6cqi, 28px);
+    font-size: calc(clamp(22px, 2.6cqi, 28px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.29), 1.8));
     line-height: 1.25;
-    letter-spacing: -0.015em;
+    letter-spacing: calc(-0.015em + var(--pv-track));
     color: var(--c-secondary-text);
   }
   blockquote footer {
@@ -484,7 +484,7 @@
     width: 100%;
     min-width: 640px;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   thead {
     background: var(--c-surface);
@@ -492,7 +492,7 @@
   thead th {
     font-weight: 550;
     color: var(--c-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
   th,
   td {
@@ -548,13 +548,13 @@
     flex-wrap: wrap;
   }
   .plan h3 {
-    font-size: 20px;
+    font-size: calc(20px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.29), 1.8));
   }
   .plan-price .num {
     font-family: var(--pv-display);
-    font-size: 36px;
-    font-weight: 600;
-    letter-spacing: -0.03em;
+    font-size: calc(36px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.92), 1.8));
+    font-weight: calc(600 + var(--pv-wshift));
+    letter-spacing: calc(-0.03em + var(--pv-track));
   }
   .plan ul {
     display: grid;
@@ -562,7 +562,7 @@
     margin: 4px 0 8px;
     padding: 0;
     list-style: none;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
     align-content: start;
   }
   .plan li {
@@ -598,7 +598,7 @@
   }
   .err {
     color: var(--c-error);
-    font-size: 12px;
+    font-size: calc(12px * var(--fs-b));
     font-weight: 500;
   }
   fieldset {
@@ -608,14 +608,14 @@
   }
   legend {
     margin-bottom: 8px;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
     font-weight: 550;
   }
   .radios {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 18px;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   .radios label {
     display: inline-flex;
@@ -627,7 +627,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
 
   .alerts {
@@ -640,7 +640,7 @@
     gap: 12px;
     padding: 14px 16px;
     border-radius: var(--pv-radius);
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   .alert p {
     color: var(--c-fg);
@@ -675,7 +675,7 @@
   .kiln-row {
     display: flex;
     justify-content: space-between;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
     font-weight: 550;
   }
   .bar {
@@ -701,7 +701,7 @@
     border-top: 1px solid var(--c-border);
   }
   .foot .logo {
-    font-size: 18px;
+    font-size: calc(18px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.82), 1.8));
   }
   .foot-links {
     display: flex;

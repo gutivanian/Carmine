@@ -1,5 +1,5 @@
 // Colour math: sRGB <-> OKLab/OKLCH, gamut mapping, WCAG 2 and APCA contrast.
-// Pure functions, no dependencies — shared by the Svelte client and the Express API.
+// Pure functions, no dependencies.
 
 export type Oklch = { l: number; c: number; h: number };
 type Rgb = [number, number, number]; // gamma-encoded sRGB, 0..1

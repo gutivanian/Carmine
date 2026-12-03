@@ -55,7 +55,7 @@
   }
 
   async function copyPrompt() {
-    if (!(await copyText(toPrompt(studio.palette)))) {
+    if (!(await copyText(toPrompt(studio.palette, studio.type)))) {
       toasts.show('Copy failed — your browser blocked clipboard access. Use Export instead.', { tone: 'error' });
       return;
     }
@@ -147,8 +147,8 @@
     <button
       type="button"
       class="btn btn-ink mix"
-      disabled={studio.mixable.length === 0}
-      title={studio.mixable.length ? 'Mix a new palette — locked pigments stay (Space)' : 'Every pigment you set is locked'}
+      disabled={!studio.canMix}
+      title={studio.canMix ? 'Mix — locked pigments and type stay (Space)' : 'Every pigment and the type are locked'}
       onclick={() => studio.shuffle()}
     >
       <ShuffleIcon strokeWidth={1.75} /><span class="mix-label">Mix</span><span class="kbd on-ink">Space</span>

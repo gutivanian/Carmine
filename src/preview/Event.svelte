@@ -135,7 +135,7 @@
     --gutter: clamp(18px, 5cqi, 72px);
   }
   .small {
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
   .nav {
     display: flex;
@@ -146,9 +146,9 @@
   }
   .logo {
     font-family: var(--pv-display);
-    font-size: 21px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-size: calc(21px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.51), 1.8));
+    font-weight: calc(600 + var(--pv-wshift));
+    letter-spacing: calc(-0.02em + var(--pv-track));
     white-space: nowrap;
   }
   .yr {
@@ -160,7 +160,7 @@
     margin: 0 0 0 auto;
     padding: 0;
     list-style: none;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
   }
   .nav a {
     color: var(--c-fg);
@@ -184,7 +184,7 @@
     gap: 5px;
   }
   h1 {
-    font-size: clamp(40px, 7cqi, 96px);
+    font-size: calc(clamp(40px, 7cqi, 96px) * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     line-height: 0.98;
     letter-spacing: -0.045em;
     max-width: 16ch;
@@ -198,7 +198,7 @@
   }
   .lede {
     max-width: 46ch;
-    font-size: 17px;
+    font-size: calc(17px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.56), 1.8));
   }
   .count {
     display: flex;
@@ -215,7 +215,7 @@
   }
   .cell strong {
     font-family: var(--pv-display);
-    font-size: 30px;
+    font-size: calc(30px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.11), 1.8));
     line-height: 1;
   }
   .cell .muted {
@@ -237,7 +237,7 @@
     margin-bottom: 24px;
   }
   h2 {
-    font-size: clamp(28px, 3.6cqi, 42px);
+    font-size: calc(clamp(28px, 3.6cqi, 42px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.8), 1.8));
   }
   .speakers ul {
     display: grid;
@@ -258,8 +258,8 @@
     margin-bottom: 10px;
     border-radius: 999px;
     font-family: var(--pv-display);
-    font-size: clamp(28px, 4cqi, 44px);
-    font-weight: 600;
+    font-size: calc(clamp(28px, 4cqi, 44px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.92), 1.8));
+    font-weight: calc(600 + var(--pv-wshift));
   }
   .face.primary {
     background: var(--c-primary-solid);
@@ -296,7 +296,7 @@
     background: transparent;
     color: var(--c-muted);
     font: inherit;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
     font-weight: 550;
     cursor: pointer;
   }
@@ -319,7 +319,7 @@
   }
   .time {
     font-family: var(--pv-mono);
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
     color: var(--c-muted);
   }
   .what {
@@ -350,13 +350,13 @@
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    font-size: 20px;
+    font-size: calc(20px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.29), 1.8));
   }
   .price {
     font-family: var(--pv-display);
-    font-size: 38px;
-    font-weight: 600;
-    letter-spacing: -0.03em;
+    font-size: calc(38px * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
+    font-weight: calc(600 + var(--pv-wshift));
+    letter-spacing: calc(-0.03em + var(--pv-track));
   }
   .tier ul {
     display: grid;
@@ -364,7 +364,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
     align-content: start;
   }
   .tier li {
@@ -385,7 +385,7 @@
     border-top: 1px solid var(--c-border);
   }
   .foot .logo {
-    font-size: 17px;
+    font-size: calc(17px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.56), 1.8));
   }
 
   @container (max-width: 860px) {

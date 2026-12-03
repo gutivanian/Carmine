@@ -136,8 +136,8 @@
   .inner {
     height: 100%;
     padding: 9cqi 9cqi 7cqi;
-    font-size: 1.7cqi;
-    line-height: 1.55;
+    font-size: calc(1.7cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.56), 1.8));
+    line-height: calc(1.55 + var(--pv-lshift));
   }
 
   /* cover */
@@ -154,21 +154,21 @@
   }
   .org {
     font-weight: 650;
-    font-size: 2.2cqi;
+    font-size: calc(2.2cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.72), 1.8));
     color: var(--c-primary-text);
   }
   .cover-title {
     align-self: center;
   }
   .cover h1 {
-    font-size: 8.4cqi;
+    font-size: calc(8.4cqi * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     line-height: 1;
     letter-spacing: -0.04em;
     max-width: 10ch;
   }
   .sub {
     margin-top: 3cqi;
-    font-size: 2.8cqi;
+    font-size: calc(2.8cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.8), 1.8));
     max-width: 30ch;
     color: var(--c-muted);
   }
@@ -181,12 +181,12 @@
     border-top: 0.25cqi solid var(--c-border-strong);
   }
   .facts dt {
-    font-size: 1.7cqi;
+    font-size: calc(1.7cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.56), 1.8));
     color: var(--c-muted);
   }
   .facts dd {
     margin: 0;
-    font-size: 6cqi;
+    font-size: calc(6cqi * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     font-weight: 650;
     letter-spacing: -0.04em;
     line-height: 1.1;
@@ -195,7 +195,7 @@
     color: var(--c-primary-text);
   }
   .foot {
-    font-size: 1.6cqi;
+    font-size: calc(1.6cqi * var(--fs-b));
     color: var(--c-muted);
   }
 
@@ -211,12 +211,12 @@
     margin-bottom: 1cqi;
     padding-bottom: 1.4cqi;
     border-bottom: 0.2cqi solid var(--c-border);
-    font-size: 1.5cqi;
+    font-size: calc(1.5cqi * var(--fs-b));
     color: var(--c-muted);
   }
   .body h2 {
     margin-top: 1.4cqi;
-    font-size: 3.4cqi;
+    font-size: calc(3.4cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.67), 1.8));
   }
   .fig {
     margin: 0;
@@ -234,13 +234,13 @@
   }
   .axis,
   .cat {
-    font-size: 10px;
+    font-size: calc(10px * var(--fs-b));
     fill: var(--c-muted);
     font-variant-numeric: tabular-nums;
   }
   .cat {
     fill: var(--c-fg);
-    font-size: 11px;
+    font-size: calc(11px * var(--fs-b));
   }
   figcaption {
     display: flex;
@@ -248,7 +248,7 @@
     justify-content: space-between;
     gap: 1cqi 3cqi;
     margin-top: 1.2cqi;
-    font-size: 1.55cqi;
+    font-size: calc(1.55cqi * var(--fs-b));
     color: var(--c-muted);
   }
   .legend {
@@ -270,7 +270,7 @@
     padding: 2.4cqi 0;
     border-block: 0.2cqi solid var(--c-border);
     font-family: var(--pv-display);
-    font-size: 2.8cqi;
+    font-size: calc(2.8cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.8), 1.8));
     line-height: 1.3;
     color: var(--c-secondary-text);
   }
@@ -278,14 +278,14 @@
     display: block;
     margin-top: 1.2cqi;
     font-family: var(--pv-body);
-    font-size: 1.6cqi;
+    font-size: calc(1.6cqi * var(--fs-b));
     font-style: normal;
     color: var(--c-muted);
   }
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 1.75cqi;
+    font-size: calc(1.75cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.69), 1.8));
   }
   th,
   td {
@@ -312,14 +312,14 @@
     padding: 2cqi 2.4cqi;
     border-radius: 1cqi;
     background: var(--c-info-soft);
-    font-size: 1.75cqi;
+    font-size: calc(1.75cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.69), 1.8));
   }
   .callout strong {
     color: var(--c-info);
   }
   .note {
     margin-top: auto;
-    font-size: 1.45cqi;
+    font-size: calc(1.45cqi * var(--fs-b));
     color: var(--c-muted);
   }
 </style>

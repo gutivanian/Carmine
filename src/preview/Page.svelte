@@ -39,7 +39,7 @@
 
 <div
   class="pv"
-  style={scheme === 'dark' ? studio.darkStyle : studio.lightStyle}
+  style="{scheme === 'dark' ? studio.darkStyle : studio.lightStyle}; {studio.typeStyle}"
   data-scheme={scheme}
   data-role="background"
   bind:this={root}
@@ -57,14 +57,20 @@
     --pv-display: 'Fraunces', ui-serif, Georgia, serif;
     --pv-body: 'Geist', ui-sans-serif, system-ui, sans-serif;
     --pv-mono: 'Geist Mono', ui-monospace, monospace;
+    /* type controls: factors and offsets from the defaults the templates were drawn at */
+    --fs-b: 1;
+    --fs-k: 1;
+    --pv-wshift: 0;
+    --pv-track: 0em;
+    --pv-lshift: 0;
     --pv-radius: 10px;
     container-type: inline-size;
     min-height: 100dvh;
     background: var(--c-bg);
     color: var(--c-fg);
     font-family: var(--pv-body);
-    font-size: 15px;
-    line-height: 1.6;
+    font-size: calc(15px * var(--fs-b));
+    line-height: calc(1.6 + var(--pv-lshift));
     transition:
       background-color var(--dur-med) var(--ease-out),
       color var(--dur-med) var(--ease-out);
@@ -76,8 +82,8 @@
     margin: 0;
     font-family: var(--pv-display);
     font-style: normal;
-    font-weight: 560;
-    letter-spacing: -0.02em;
+    font-weight: calc(560 + var(--pv-wshift));
+    letter-spacing: calc(-0.02em + var(--pv-track));
     line-height: 1.1;
     color: var(--c-fg);
     text-wrap: balance;
@@ -142,7 +148,7 @@
     border: 1px solid transparent;
     border-radius: 8px;
     font: inherit;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
     font-weight: 550;
     white-space: nowrap;
     cursor: pointer;
@@ -158,7 +164,7 @@
   :where(.pv) :global(.pbtn.sm) {
     height: 34px;
     padding: 0 12px;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
   }
   :where(.pv) :global(.pbtn.primary) {
     background: var(--c-primary-solid);
@@ -205,7 +211,7 @@
     height: 24px;
     padding: 0 9px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: calc(12px * var(--fs-b));
     font-weight: 550;
     white-space: nowrap;
     background: var(--c-surface);
@@ -244,7 +250,7 @@
   :where(.pv) :global(.field) {
     display: grid;
     gap: 6px;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-b));
     font-weight: 550;
   }
   :where(.pv) :global(.input) {
@@ -256,7 +262,7 @@
     background: var(--c-bg);
     color: var(--c-fg);
     font: inherit;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs-b));
     font-weight: 400;
   }
   :where(.pv) :global(textarea.input) {
