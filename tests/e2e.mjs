@@ -487,13 +487,14 @@ for (const t of ['banking', 'docs', 'shop', 'magazine', 'slides', 'bi', 'report'
 await mp.screenshot({ path: `${OUT}/mobile-magazine.png`, fullPage: false });
 await m.close();
 
+// Before the probes below: a static host answers /api/saved with a 404, which the browser logs.
+check('no console errors', errors.length === 0, errors.slice(0, 5).join(' || '));
 const statics = await page.evaluate(async () => ({
   manifest: (await fetch('/manifest.webmanifest')).status,
   icon: (await fetch('/icons/icon-192.png')).status,
   noApi: (await fetch('/api/saved')).headers.get('content-type')?.includes('json') !== true,
 }));
 check('static assets served, no API needed', statics.manifest === 200 && statics.icon === 200 && statics.noApi, JSON.stringify(statics));
-check('no console errors', errors.length === 0, errors.slice(0, 5).join(' || '));
 await browser.close();
 
 const failed = results.filter((r) => !r.ok);
