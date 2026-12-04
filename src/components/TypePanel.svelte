@@ -12,9 +12,11 @@
     RATIOS,
     sameType,
     scale,
+    suggestBodies,
     type FontRole,
     type TypeInput,
   } from '../../shared/type.ts';
+  import { ensureFontName, nameFamily } from '../lib/fonts.ts';
   import { studio } from '../lib/studio.svelte.ts';
   import FontPicker from './FontPicker.svelte';
 
@@ -29,6 +31,11 @@
   const display = $derived(fontById(t.display));
   const fixedWeight = $derived(display.weights[0] === display.weights[1]);
   const isDefault = $derived(sameType(t, DEFAULT_TYPE));
+  const ideas = $derived(suggestBodies(t.display).map(fontById));
+
+  $effect(() => {
+    for (const f of ideas) ensureFontName(f);
+  });
 
   type Slider = { key: 'base' | 'weight' | 'leading' | 'track'; label: string; step: number; show: (v: number) => string };
   const SLIDERS: Slider[] = [
@@ -79,6 +86,21 @@
 
   {#each ROLES as [role, label] (role)}
     <FontPicker {role} {label} />
+    {#if role === 'display'}
+      <div class="ideas" role="group" aria-label="Body fonts that pair with {display.family}">
+        <span>Pairs with</span>
+        <div>
+          {#each ideas as f (f.id)}
+            <button
+              type="button"
+              aria-pressed={t.body === f.id}
+              style:font-family="'{nameFamily(f)}', {fontStack(f)}"
+              onclick={() => studio.setFont('body', f.id)}>{f.family}</button
+            >
+          {/each}
+        </div>
+      </div>
+    {/if}
   {/each}
 
   <label class="row">
@@ -184,6 +206,39 @@
     color: var(--ui-muted);
   }
 
+  .ideas {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    margin-top: -4px;
+  }
+  .ideas > span {
+    padding-top: 5px;
+    font-size: var(--text-2xs);
+    color: var(--ui-muted);
+  }
+  .ideas > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .ideas button {
+    height: 26px;
+    padding: 0 9px;
+    border: 1px solid var(--ui-rule);
+    border-radius: var(--radius-pill);
+    background: var(--ui-paper);
+    color: var(--ui-ink);
+    font-size: var(--text-xs);
+  }
+  .ideas button:hover {
+    border-color: var(--ui-rule-strong);
+  }
+  .ideas button[aria-pressed='true'] {
+    border-color: var(--ui-ink);
+    box-shadow: inset 0 0 0 1px var(--ui-ink);
+  }
   .row {
     display: grid;
     grid-template-columns: 76px minmax(0, 1fr);

@@ -158,6 +158,39 @@ export const PAIRINGS: Pairing[] = [
   { id: 'press', name: 'Press', display: 'roboto-slab', body: 'work-sans', mono: 'source-code-pro', weight: 650 },
   { id: 'avant', name: 'Avant', display: 'syne', body: 'manrope', mono: 'space-mono', weight: 700, track: 0 },
   { id: 'bookshop', name: 'Bookshop', display: 'young-serif', body: 'figtree', mono: 'dm-mono', weight: 400, track: 10 },
+  { id: 'atelier', name: 'Atelier', display: 'cormorant-garamond', body: 'proza-libre', mono: 'ibm-plex-mono', weight: 500 },
+  { id: 'archive', name: 'Archive', display: 'libre-baskerville', body: 'source-sans-3', mono: 'source-code-pro', weight: 700 },
+  { id: 'quarterly', name: 'Quarterly', display: 'spectral', body: 'karla', mono: 'dm-mono' },
+  { id: 'folio', name: 'Folio', display: 'alegreya', body: 'alegreya-sans', mono: 'fira-code', weight: 700 },
+  { id: 'daily', name: 'Daily', display: 'merriweather', body: 'inter', mono: 'roboto-mono', weight: 700 },
+  { id: 'agency', name: 'Agency', display: 'montserrat', body: 'merriweather', mono: 'roboto-mono', weight: 700, track: -10 },
+  { id: 'headline', name: 'Headline', display: 'oswald', body: 'lato', mono: 'roboto-mono', weight: 600, track: 20 },
+  { id: 'couture', name: 'Couture', display: 'bodoni-moda', body: 'jost', mono: 'dm-mono', weight: 500 },
+  { id: 'deco', name: 'Deco', display: 'josefin-sans', body: 'libre-baskerville', mono: 'space-mono', weight: 600, track: 10 },
+  { id: 'signage', name: 'Signage', display: 'archivo-black', body: 'work-sans', mono: 'jetbrains-mono', weight: 400 },
+  { id: 'soft', name: 'Soft', display: 'nunito', body: 'nunito-sans', mono: 'fira-code', weight: 800 },
+  { id: 'product', name: 'Product', display: 'poppins', body: 'inter', mono: 'jetbrains-mono' },
+  { id: 'readable', name: 'Readable', display: 'lexend', body: 'atkinson-hyperlegible', mono: 'ibm-plex-mono' },
+  { id: 'system', name: 'System', display: 'red-hat-display', body: 'red-hat-text', mono: 'red-hat-mono', weight: 700 },
+  { id: 'memo', name: 'Memo', display: 'ibm-plex-serif', body: 'ibm-plex-sans', mono: 'ibm-plex-mono' },
+  { id: 'global', name: 'Global', display: 'noto-serif-display', body: 'noto-sans', mono: 'noto-sans-mono' },
+  { id: 'bauhaus', name: 'Bauhaus', display: 'jost', body: 'karla', mono: 'space-mono' },
+  { id: 'ticket', name: 'Ticket', display: 'chivo', body: 'chivo', mono: 'chivo-mono', weight: 800, track: -10 },
+  { id: 'cafe', name: 'Café', display: 'fraunces', body: 'inter', mono: 'jetbrains-mono', weight: 700 },
+  { id: 'notebook', name: 'Notebook', display: 'caveat', body: 'nunito', mono: 'dm-mono', weight: 700, track: 20 },
+  { id: 'zine', name: 'Zine', display: 'permanent-marker', body: 'work-sans', mono: 'space-mono', weight: 400, track: 20 },
+  { id: 'stadium', name: 'Stadium', display: 'anton', body: 'roboto', mono: 'roboto-mono', weight: 400, track: 20 },
+  { id: 'industrial', name: 'Industrial', display: 'big-shoulders', body: 'barlow', mono: 'ibm-plex-mono', weight: 800 },
+  { id: 'heritage', name: 'Heritage', display: 'cinzel', body: 'lato', mono: 'source-code-pro', track: 30 },
+  { id: 'gazette', name: 'Gazette', display: 'libre-franklin', body: 'libre-baskerville', mono: 'courier-prime', weight: 800 },
+  { id: 'source', name: 'Source', display: 'source-serif-4', body: 'source-sans-3', mono: 'source-code-pro' },
+  { id: 'scholar', name: 'Scholar', display: 'crimson-pro', body: 'work-sans', mono: 'ibm-plex-mono' },
+  { id: 'clean', name: 'Clean', display: 'urbanist', body: 'inter', mono: 'geist-mono', weight: 700 },
+  { id: 'field', name: 'Field', display: 'zilla-slab', body: 'fira-sans', mono: 'fira-code', weight: 700 },
+  { id: 'typewriter', name: 'Typewriter', display: 'special-elite', body: 'courier-prime', mono: 'courier-prime', weight: 400 },
+  { id: 'broadsheet', name: 'Broadsheet', display: 'gloock', body: 'schibsted-grotesk', mono: 'jetbrains-mono', weight: 400 },
+  { id: 'almanac', name: 'Almanac', display: 'vollkorn', body: 'pt-sans', mono: 'pt-mono' },
+  { id: 'bangkok', name: 'Bangkok', display: 'kanit', body: 'sarabun', mono: 'ibm-plex-mono' },
 ];
 
 export const DEFAULT_TYPE: TypeInput = {
@@ -173,6 +206,31 @@ export const DEFAULT_TYPE: TypeInput = {
 
 export function applyPairing(t: TypeInput, p: Pairing): TypeInput {
   return { ...t, display: p.display, body: p.body, mono: p.mono, weight: p.weight ?? 600, track: p.track ?? 0 };
+}
+
+// Bodies that hold up in long text, by kind. Suggestions draw from these so a suggestion is
+// always a safe paragraph face, never another display font.
+const SANS_BODIES = ['inter', 'dm-sans', 'source-sans-3', 'work-sans', 'figtree', 'ibm-plex-sans', 'karla', 'public-sans', 'lato', 'nunito-sans'];
+const SERIF_BODIES = ['source-serif-4', 'lora', 'literata', 'newsreader', 'merriweather', 'crimson-pro', 'libre-baskerville', 'ibm-plex-serif'];
+
+/**
+ * Body families that suit a heading family: first the bodies curated pairings give it, then
+ * the usual contrast rule — serif, slab, display and handwritten headings over a plain sans;
+ * sans headings over a serif or another sans.
+ */
+export function suggestBodies(displayId: string, count = 4): string[] {
+  const display = fontById(displayId);
+  const curated = PAIRINGS.filter((p) => p.display === display.id).map((p) => p.body);
+  const ruled =
+    display.category === 'sans'
+      ? SERIF_BODIES.flatMap((serif, i) => [serif, SANS_BODIES[i]].filter(Boolean))
+      : SANS_BODIES;
+  const out: string[] = [];
+  for (const id of [...curated, ...ruled]) {
+    if (out.length === count) break;
+    if (!out.includes(id) && (id !== display.id || curated.includes(id)) && resolveFontId(id)) out.push(id);
+  }
+  return out;
 }
 
 export function pairingOf(t: TypeInput): Pairing | null {

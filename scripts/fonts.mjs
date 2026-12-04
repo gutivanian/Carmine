@@ -1,6 +1,6 @@
 // Rebuilds shared/fonts.json from the Google Fonts catalogue: `npm run fonts`.
 //
-// Keeps families that cover Latin, aren't icon, symbol, colour or brand fonts, and records
+// Keeps families that cover Latin and aren't icon, symbol or colour fonts, and records
 // each one as [family, category, weights], most popular first. `weights` is the css2 wght
 // value: a range ("100..900") for variable fonts, a list ("400;700") for static ones.
 
@@ -13,15 +13,22 @@ const { familyMetadataList: list } = JSON.parse(text.slice(text.indexOf('{')));
 
 const CATEGORY = { 'Sans Serif': 'sans', Serif: 'serif', Display: 'display', Handwriting: 'hand', Monospace: 'mono' };
 
+// Families built for another script whose Latin is only a companion: CJK faces, script-specific
+// Noto, and families named after their script. Latin-first families of other scripts (Poppins,
+// Kanit, Heebo, Cairo …) stay, since their Latin is fully designed.
+const CJK = new Set(['Jpan', 'Kore', 'Hans', 'Hant', 'Hira', 'Kana', 'Hang']);
+const SCRIPT_NAME =
+  /\b(Arabic|Hebrew|Devanagari|Bengali|Bangla|Siliguri|Telugu|Tamil|Thai|Khmer|Lao|Gujarati|Gurmukhi|Kannada|Malayalam|Sinhala|Myanmar|Georgian|Armenian|Ethiopic|Oriya|Odia|Tibetan|Mongolian|Urdu|Kufi|Naskh|Nastaliq|JP|KR|SC|TC|HK)\b/;
+const latinFirst = (f) => !f.primaryScript || f.primaryScript === 'Latn';
+
 const keep = list.filter(
   (f) =>
     CATEGORY[f.category] &&
     f.subsets.includes('latin') &&
-    (!f.primaryScript || f.primaryScript === 'Latn') &&
-    !f.isBrandFont &&
+    (latinFirst(f) || (!CJK.has(f.primaryScript) && !f.family.startsWith('Noto') && !SCRIPT_NAME.test(f.family))) &&
     !f.colorCapabilities?.length &&
     !f.classifications?.includes('Symbols') &&
-    !/\b(Icons|Symbols)\b/.test(f.family),
+    !/\b(Icons|Symbols|Music)\b/.test(f.family),
 );
 
 const rows = keep
