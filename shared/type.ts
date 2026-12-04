@@ -217,8 +217,14 @@ export const STEPS = [
   { name: '4xl', step: 5 },
 ] as const;
 
+/** Below the base, a steep ratio would shrink captions past legibility: xs stays ≥ 12px, sm ≥ 13px. */
+const SMALL_FLOOR: Record<number, number> = { [-2]: 12, [-1]: 13 };
+
 export function scale(t: TypeInput): { name: string; px: number }[] {
-  return STEPS.map(({ name, step }) => ({ name, px: Math.round(t.base * t.ratio ** step * 10) / 10 }));
+  return STEPS.map(({ name, step }) => {
+    const px = t.base * t.ratio ** step;
+    return { name, px: Math.round(Math.max(px, Math.min(SMALL_FLOOR[step] ?? 0, t.base)) * 10) / 10 };
+  });
 }
 
 /** The weight headings actually render at, given what the family ships. */
