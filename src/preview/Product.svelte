@@ -258,14 +258,14 @@
   .nav {
     display: flex;
     align-items: center;
-    gap: 36px;
+    gap: calc(36px * var(--pv-d));
     padding: 18px var(--gutter);
     border-bottom: 1px solid var(--c-border);
   }
   .logo {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: calc(9px * var(--pv-d));
     font-family: var(--pv-display);
     font-size: calc(21px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.51), 1.8));
     font-weight: calc(600 + var(--pv-wshift));
@@ -274,13 +274,13 @@
   .mark {
     width: 18px;
     height: 18px;
-    border-radius: 5px;
+    border-radius: calc(5px * var(--pv-rk) + var(--pv-pill));
     background: var(--c-primary);
     box-shadow: inset -6px -6px 0 var(--c-accent);
   }
   .links {
     display: flex;
-    gap: 24px;
+    gap: calc(24px * var(--pv-d));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -300,7 +300,7 @@
   .nav-actions {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: calc(18px * var(--pv-d));
     margin-left: auto;
     font-size: calc(14px * var(--fs-b));
   }
@@ -314,7 +314,7 @@
   }
   .hero-copy {
     display: grid;
-    gap: 22px;
+    gap: calc(22px * var(--pv-d));
     justify-items: start;
   }
   h1 {
@@ -331,28 +331,29 @@
   .cta {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: calc(10px * var(--pv-d));
   }
 
   .mock {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 190px;
-    gap: 14px;
+    gap: calc(14px * var(--pv-d));
     align-items: start;
   }
   .inv,
   .hours {
-    padding: 20px;
-    border: 1px solid var(--c-border);
-    border-radius: 14px;
+    padding: calc(20px * var(--pv-d));
+    border: var(--pv-bw) solid var(--c-border);
+    border-radius: calc(14px * var(--pv-rk));
     background: var(--c-surface);
+    box-shadow: var(--pv-shadow);
   }
   .inv-head {
     display: flex;
     justify-content: space-between;
     align-items: start;
-    gap: 12px;
-    margin-bottom: 14px;
+    gap: calc(12px * var(--pv-d));
+    margin-bottom: calc(14px * var(--pv-d));
   }
   .inv h3 {
     font-size: calc(20px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.29), 1.8));
@@ -364,13 +365,13 @@
   }
   .inv td,
   .inv th {
-    padding: 9px 0;
+    padding: calc(9px * var(--pv-d)) 0;
     border-top: 1px solid var(--c-border);
     text-align: left;
     font-weight: 400;
   }
   .inv td + td {
-    padding-left: 12px;
+    padding-left: calc(12px * var(--pv-d));
   }
   .inv tfoot th,
   .total {
@@ -379,8 +380,8 @@
   }
   .hours {
     display: grid;
-    gap: 10px;
-    margin-top: 48px;
+    gap: calc(10px * var(--pv-d));
+    margin-top: calc(48px * var(--pv-d));
     background: var(--c-raised);
   }
   .hours-head {
@@ -399,7 +400,7 @@
   .logos {
     display: flex;
     align-items: center;
-    gap: 16px 40px;
+    gap: calc(16px * var(--pv-d)) calc(40px * var(--pv-d));
     flex-wrap: wrap;
     padding: 26px var(--gutter);
     border-block: 1px solid var(--c-border);
@@ -407,7 +408,7 @@
   .logos ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 36px;
+    gap: calc(12px * var(--pv-d)) calc(36px * var(--pv-d));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -429,26 +430,27 @@
     max-width: 20ch;
   }
   .features h2 {
-    margin-bottom: 32px;
+    margin-bottom: calc(32px * var(--pv-d));
   }
   .bento {
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     grid-template-rows: auto auto auto;
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
   }
   .card {
     display: grid;
-    gap: 10px;
+    gap: calc(10px * var(--pv-d));
     align-content: start;
-    padding: 24px;
-    border-radius: 14px;
+    padding: calc(24px * var(--pv-d));
+    border-radius: calc(14px * var(--pv-rk));
     background: var(--c-surface);
+    box-shadow: var(--pv-shadow);
   }
   .card h3 {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: calc(10px * var(--pv-d));
     font-size: calc(20px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.29), 1.8));
   }
   .card h3 :global(svg) {
@@ -462,21 +464,21 @@
     grid-column: 1 / -1;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 20px;
+    gap: calc(20px * var(--pv-d));
   }
   .timeline {
     display: grid;
-    gap: 12px;
-    margin-top: 16px;
-    padding: 18px;
-    border-radius: 10px;
+    gap: calc(12px * var(--pv-d));
+    margin-top: calc(16px * var(--pv-d));
+    padding: calc(18px * var(--pv-d));
+    border-radius: calc(10px * var(--pv-rk));
     background: var(--c-bg);
   }
   .tl-row {
     display: grid;
     grid-template-columns: 80px minmax(0, 1fr);
     align-items: center;
-    gap: 12px;
+    gap: calc(12px * var(--pv-d));
   }
   .tl-track {
     height: 14px;
@@ -500,7 +502,7 @@
   .methods {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -512,22 +514,22 @@
   .steps ol {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px;
-    margin: 36px 0 0;
+    gap: calc(32px * var(--pv-d));
+    margin: calc(36px * var(--pv-d)) 0 0;
     padding: 0;
     list-style: none;
   }
   .steps li {
     display: grid;
-    gap: 10px;
-    padding-top: 18px;
+    gap: calc(10px * var(--pv-d));
+    padding-top: calc(18px * var(--pv-d));
     border-top: 2px solid var(--c-border-strong);
   }
   .step-n {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
+    width: calc(34px * var(--pv-d));
+    height: calc(34px * var(--pv-d));
     border-radius: 999px;
     background: var(--c-secondary-solid);
     color: var(--c-secondary-fg);
@@ -553,8 +555,8 @@
   blockquote footer {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-top: 24px;
+    gap: calc(12px * var(--pv-d));
+    margin-top: calc(24px * var(--pv-d));
   }
   blockquote footer > span:last-child {
     display: grid;
@@ -563,8 +565,8 @@
   .avatar {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: calc(44px * var(--pv-d));
+    height: calc(44px * var(--pv-d));
     border-radius: 999px;
     background: var(--c-secondary-solid);
     color: var(--c-secondary-fg);
@@ -579,25 +581,26 @@
     display: flex;
     justify-content: space-between;
     align-items: end;
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
     flex-wrap: wrap;
-    margin-bottom: 32px;
+    margin-bottom: calc(32px * var(--pv-d));
   }
   .period {
     display: inline-flex;
     gap: 2px;
-    padding: 4px;
-    border-radius: 10px;
+    padding: calc(4px * var(--pv-d));
+    border-radius: calc(10px * var(--pv-rk));
     background: var(--c-raised);
+    box-shadow: var(--pv-shadow);
   }
   .period button {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    height: 34px;
-    padding: 0 14px;
+    gap: calc(8px * var(--pv-d));
+    height: calc(34px * var(--pv-d));
+    padding: 0 calc(14px * var(--pv-d));
     border: 0;
-    border-radius: 7px;
+    border-radius: calc(7px * var(--pv-rk) + var(--pv-pill));
     background: transparent;
     color: var(--c-muted);
     font: inherit;
@@ -613,27 +616,27 @@
   .plans {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
   }
   .plan {
     display: grid;
     grid-template-rows: auto auto auto 1fr auto;
-    gap: 12px;
-    padding: 26px;
-    border: 1px solid var(--c-border);
-    border-radius: 14px;
+    gap: calc(12px * var(--pv-d));
+    padding: calc(26px * var(--pv-d));
+    border: var(--pv-bw) solid var(--c-border);
+    border-radius: calc(14px * var(--pv-rk));
     background: var(--c-bg);
   }
   .plan.featured {
-    border: 2px solid var(--c-primary-solid);
-    padding: 25px;
+    border: calc(var(--pv-bw) * 2) solid var(--c-primary-solid);
+    padding: calc(25px * var(--pv-d));
   }
   .plan-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
   }
   .plan h3 {
     font-size: calc(21px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.51), 1.8));
@@ -646,8 +649,8 @@
   }
   .plan ul {
     display: grid;
-    gap: 8px;
-    margin: 6px 0 10px;
+    gap: calc(8px * var(--pv-d));
+    margin: calc(6px * var(--pv-d)) 0 calc(10px * var(--pv-d));
     padding: 0;
     list-style: none;
     font-size: calc(14px * var(--fs-b));
@@ -655,18 +658,18 @@
   }
   .plan li {
     display: flex;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
   }
   .plan li :global(svg) {
     flex: none;
-    margin-top: 3px;
+    margin-top: calc(3px * var(--pv-d));
     color: var(--c-primary-text);
   }
 
   .faq {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 40px;
+    gap: calc(40px * var(--pv-d));
     align-items: start;
   }
   .faq-list {
@@ -679,8 +682,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    padding: 18px 0;
+    gap: calc(16px * var(--pv-d));
+    padding: calc(18px * var(--pv-d)) 0;
     font-size: calc(16px * var(--fs-b));
     font-weight: 550;
     cursor: pointer;
@@ -698,7 +701,7 @@
     transform: rotate(180deg);
   }
   details p {
-    padding-bottom: 18px;
+    padding-bottom: calc(18px * var(--pv-d));
     max-width: 60ch;
   }
 
@@ -706,25 +709,26 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 24px;
+    gap: calc(24px * var(--pv-d));
     flex-wrap: wrap;
     margin: 0 var(--gutter) clamp(48px, 6cqi, 80px);
     padding: clamp(28px, 4cqi, 48px);
-    border-radius: 18px;
+    border-radius: calc(18px * var(--pv-rk));
     background: var(--c-raised);
+    box-shadow: var(--pv-shadow);
   }
   .cta-band h2 {
     font-size: calc(clamp(24px, 3cqi, 34px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.95), 1.8));
   }
   .cta-band p {
-    margin-top: 8px;
+    margin-top: calc(8px * var(--pv-d));
   }
 
   .foot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 20px;
+    gap: calc(8px * var(--pv-d)) calc(20px * var(--pv-d));
     padding: 24px var(--gutter) 28px;
     border-top: 1px solid var(--c-border);
   }
@@ -737,7 +741,7 @@
   }
   .foot-links {
     display: flex;
-    gap: 18px;
+    gap: calc(18px * var(--pv-d));
     margin-left: auto;
   }
 
@@ -765,12 +769,12 @@
     }
     .steps ol {
       grid-template-columns: minmax(0, 1fr);
-      gap: 24px;
+      gap: calc(24px * var(--pv-d));
     }
   }
   @container (max-width: 520px) {
     .nav {
-      gap: 12px;
+      gap: calc(12px * var(--pv-d));
     }
     .signin {
       display: none;

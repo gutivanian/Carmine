@@ -55,7 +55,7 @@
   }
 
   async function copyPrompt() {
-    if (!(await copyText(toPrompt(studio.palette, studio.type)))) {
+    if (!(await copyText(toPrompt(studio.palette, studio.type, studio.shape)))) {
       toasts.show('Copy failed — your browser blocked clipboard access. Use Export instead.', { tone: 'error' });
       return;
     }

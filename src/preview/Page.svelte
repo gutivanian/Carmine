@@ -39,7 +39,7 @@
 
 <div
   class="pv"
-  style="{scheme === 'dark' ? studio.darkStyle : studio.lightStyle}; {studio.typeStyle}"
+  style="{scheme === 'dark' ? studio.darkStyle : studio.lightStyle}; {studio.typeStyle}; {studio.shapeStyle}"
   data-scheme={scheme}
   data-role="background"
   bind:this={root}
@@ -63,7 +63,13 @@
     --pv-wshift: 0;
     --pv-track: 0em;
     --pv-lshift: 0;
-    --pv-radius: 10px;
+    --pv-radius: calc(10px * var(--pv-rk));
+    /* shape controls: factors and offsets from the defaults the templates were drawn at */
+    --pv-rk: 1;
+    --pv-pill: 0px;
+    --pv-d: 1;
+    --pv-shadow: none;
+    --pv-bw: 1px;
     container-type: inline-size;
     min-height: 100dvh;
     background: var(--c-bg);
@@ -142,11 +148,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    height: 42px;
-    padding: 0 18px;
-    border: 1px solid transparent;
-    border-radius: 8px;
+    gap: calc(8px * var(--pv-d));
+    height: calc(42px * var(--pv-d));
+    padding: 0 calc(18px * var(--pv-d));
+    border: var(--pv-bw) solid transparent;
+    border-radius: calc(8px * var(--pv-rk) + var(--pv-pill));
     font: inherit;
     font-size: calc(14px * var(--fs-b));
     font-weight: 550;
@@ -162,8 +168,8 @@
     transform: translateY(1px);
   }
   :where(.pv) :global(.pbtn.sm) {
-    height: 34px;
-    padding: 0 12px;
+    height: calc(34px * var(--pv-d));
+    padding: 0 calc(12px * var(--pv-d));
     font-size: calc(13px * var(--fs-b));
   }
   :where(.pv) :global(.pbtn.primary) {
@@ -207,9 +213,9 @@
   :where(.pv) :global(.badge) {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    height: 24px;
-    padding: 0 9px;
+    gap: calc(5px * var(--pv-d));
+    height: calc(24px * var(--pv-d));
+    padding: 0 calc(9px * var(--pv-d));
     border-radius: 999px;
     font-size: calc(12px * var(--fs-b));
     font-weight: 550;
@@ -249,16 +255,16 @@
   /* form controls */
   :where(.pv) :global(.field) {
     display: grid;
-    gap: 6px;
+    gap: calc(6px * var(--pv-d));
     font-size: calc(13px * var(--fs-b));
     font-weight: 550;
   }
   :where(.pv) :global(.input) {
     width: 100%;
-    height: 42px;
-    padding: 0 12px;
-    border: 1px solid var(--c-border-strong);
-    border-radius: 8px;
+    height: calc(42px * var(--pv-d));
+    padding: 0 calc(12px * var(--pv-d));
+    border: var(--pv-bw) solid var(--c-border-strong);
+    border-radius: calc(8px * var(--pv-rk) + var(--pv-pill));
     background: var(--c-bg);
     color: var(--c-fg);
     font: inherit;
@@ -268,7 +274,7 @@
   :where(.pv) :global(textarea.input) {
     height: auto;
     min-height: 92px;
-    padding: 10px 12px;
+    padding: calc(10px * var(--pv-d)) calc(12px * var(--pv-d));
     resize: vertical;
   }
   :where(.pv) :global(.input::placeholder) {

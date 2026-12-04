@@ -88,7 +88,7 @@
   }
   .links {
     display: flex;
-    gap: 20px;
+    gap: calc(20px * var(--pv-d));
   }
   .links a {
     color: var(--c-fg);
@@ -97,7 +97,7 @@
 
   .hero {
     display: grid;
-    gap: 22px;
+    gap: calc(22px * var(--pv-d));
     justify-items: start;
     padding: clamp(40px, 8cqi, 128px) var(--gutter) clamp(40px, 6cqi, 88px);
   }
@@ -138,7 +138,7 @@
   }
   .thumb {
     display: block;
-    border-radius: 16px;
+    border-radius: calc(16px * var(--pv-rk));
     overflow: hidden;
     aspect-ratio: 16 / 11;
   }
@@ -148,7 +148,7 @@
   }
   .copy {
     display: grid;
-    gap: 12px;
+    gap: calc(12px * var(--pv-d));
     justify-items: start;
   }
   .copy h2 {
@@ -157,7 +157,7 @@
   .copy h2 a {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: calc(6px * var(--pv-d));
     color: var(--c-fg);
     text-decoration: none;
   }
@@ -171,7 +171,7 @@
   }
   .about h2 {
     font-size: calc(30px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.11), 1.8));
-    margin-bottom: 14px;
+    margin-bottom: calc(14px * var(--pv-d));
   }
   .about p {
     max-width: 52ch;
@@ -185,8 +185,8 @@
   .career li {
     display: grid;
     grid-template-columns: 110px minmax(0, 1fr);
-    gap: 16px;
-    padding: 14px 0;
+    gap: calc(16px * var(--pv-d));
+    padding: calc(14px * var(--pv-d)) 0;
     border-bottom: 1px solid var(--c-border-strong);
   }
   .career li > span:last-child {
@@ -195,7 +195,7 @@
 
   .contact {
     display: grid;
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
     justify-items: start;
     padding: clamp(48px, 8cqi, 120px) var(--gutter);
   }
@@ -210,7 +210,7 @@
   .cta {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: calc(10px * var(--pv-d));
   }
 
   @container (max-width: 760px) {

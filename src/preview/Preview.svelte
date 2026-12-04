@@ -31,6 +31,7 @@
     void studio.template;
     void studio.palette;
     void studio.typeStyle;
+    void studio.shapeStyle;
     void studio.split;
     void studio.deskOpen;
     tick().then(remeasure);
@@ -174,7 +175,7 @@
     position: sticky;
     top: calc(50dvh - 22px);
     width: 0;
-    height: 44px;
+    height: calc(44px * var(--pv-d));
   }
   .knob {
     position: absolute;
@@ -182,10 +183,10 @@
     left: -23px;
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: calc(44px * var(--pv-d));
+    height: calc(44px * var(--pv-d));
     padding: 0;
-    border: 2px solid var(--ui-ink);
+    border: calc(var(--pv-bw) * 2) solid var(--ui-ink);
     border-radius: 999px;
     background: var(--ui-paper);
     color: var(--ui-ink);
@@ -206,7 +207,7 @@
   .tag {
     position: absolute;
     top: 12px;
-    padding: 3px 9px;
+    padding: calc(3px * var(--pv-d)) calc(9px * var(--pv-d));
     border-radius: 999px;
     background: var(--ui-ink);
     color: var(--ui-on-ink);

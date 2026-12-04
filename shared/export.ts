@@ -14,6 +14,7 @@ import {
   scale,
   type TypeInput,
 } from './type.ts';
+import { DEFAULT_SHAPE, shapePresetOf, shapeTokens, type ShapeInput } from './shape.ts';
 
 export const FORMATS = ['prompt', 'css', 'tailwind', 'shadcn', 'json'] as const;
 export type Format = (typeof FORMATS)[number];
@@ -121,16 +122,34 @@ function typeBlock(t: TypeInput): string {
   return `/* Fonts: ${fontLink(t)} */\n:root {\n${lines.join('\n')}\n}`;
 }
 
-export function toCss(p: Palette, hexComments = true, type?: TypeInput): string {
+// ---------- shape ----------
+
+function shapeBlock(s: ShapeInput): string {
+  const t = shapeTokens(s);
+  const lines = [
+    ...Object.entries(t.radius).map(([k, v]) => `  --radius-${k}: ${v};`),
+    '',
+    `  /* 4px grid × density ${s.density} */`,
+    ...t.space.map((x) => `  --space-${x.name}: ${x.px}px;`),
+    '',
+    `  --control-height: ${t.controlHeight}px;`,
+    `  --border-width: ${t.border};`,
+    `  --shadow-card: ${t.shadow};`,
+  ];
+  return `:root {\n${lines.join('\n')}\n}`;
+}
+
+export function toCss(p: Palette, hexComments = true, type?: TypeInput, shape?: ShapeInput): string {
   return [
     `/* Carmine palette · light is the default, dark under [data-theme="dark"] */`,
     ...(type ? [typeBlock(type)] : []),
+    ...(shape ? [shapeBlock(shape)] : []),
     block(':root', p.light, p.data.light, hexComments),
     block('[data-theme="dark"]', p.dark, p.data.dark, hexComments),
   ].join('\n\n');
 }
 
-export function toTailwind(p: Palette, t: TypeInput = DEFAULT_TYPE): string {
+export function toTailwind(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE): string {
   const names = [
     ...TOKEN_KEYS,
     ...p.data.light.categorical.map((_, i) => `cat-${i + 1}`),
@@ -141,7 +160,7 @@ export function toTailwind(p: Palette, t: TypeInput = DEFAULT_TYPE): string {
     '@import "tailwindcss";',
     '@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));',
     '',
-    toCss(p, false),
+    toCss(p, false, undefined, s),
     '',
     '/* Utilities: bg-bg, text-fg, bg-primary-solid, text-primary-fg, border-border, fill-cat-1 … */',
     `@theme inline {\n${names.map((n) => `  --color-${n}: var(--c-${n});`).join('\n')}\n}`,
@@ -154,11 +173,14 @@ export function toTailwind(p: Palette, t: TypeInput = DEFAULT_TYPE): string {
       ...scale(t).map((s) => `  --text-${s.name}: ${rem(s.px)};`),
       `  --leading-normal: ${t.leading};`,
       `  --tracking-tight: ${headingTracking(t)};`,
+      `  --spacing: ${Math.round(0.25 * s.density * 10000) / 10000}rem;`,
+      ...Object.entries(shapeTokens(s).radius).filter(([k]) => k !== 'pill').map(([k, v]) => `  --radius-${k}: ${v};`),
+      `  --shadow-card: ${shapeTokens(s).shadow};`,
     ].join('\n')}\n}`,
   ].join('\n');
 }
 
-export function toJson(p: Palette, t: TypeInput = DEFAULT_TYPE): string {
+export function toJson(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE): string {
   const color = (hex: string, oklch?: string) => ({ $type: 'color', $value: hex, ...(oklch ? { $extensions: { oklch } } : {}) });
   const group = (t: Tokens) => Object.fromEntries(TOKEN_KEYS.map((k) => [k, color(hexOf(t, k), cssOklch(t[k]))]));
   const chart = (d: DataPalette) => ({
@@ -185,6 +207,16 @@ export function toJson(p: Palette, t: TypeInput = DEFAULT_TYPE): string {
         bodyLineHeight: { $type: 'number', $value: t.leading },
         $extensions: { carmine: { base: t.base, ratio: t.ratio, stylesheet: fontsHref(fontsOf(t)) } },
       },
+      shape: (() => {
+        const x = shapeTokens(s);
+        return {
+          radius: Object.fromEntries(Object.entries(x.radius).map(([k, v]) => [k, { $type: 'dimension', $value: v }])),
+          space: Object.fromEntries(x.space.map((v) => [v.name, { $type: 'dimension', $value: `${v.px}px` }])),
+          borderWidth: { $type: 'dimension', $value: x.border },
+          controlHeight: { $type: 'dimension', $value: `${x.controlHeight}px` },
+          shadowCard: { $type: 'shadow', $value: x.shadow },
+        };
+      })(),
     },
     null,
     2,
@@ -213,7 +245,7 @@ const SHADCN: [string, keyof Tokens][] = [
   ['ring', 'ring'],
 ];
 
-export function toShadcn(p: Palette, t: TypeInput = DEFAULT_TYPE): string {
+export function toShadcn(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE): string {
   const body = (t: Tokens, d: DataPalette) =>
     [
       ...SHADCN.map(([name, key]) => `  --${name}: ${cssOklch(t[key])};`),
@@ -221,7 +253,7 @@ export function toShadcn(p: Palette, t: TypeInput = DEFAULT_TYPE): string {
     ].join('\n');
   return [
     '/* Carmine palette for shadcn/ui (Tailwind v4). Replace the :root and .dark blocks in globals.css. */',
-    `:root {\n  --radius: 0.625rem;\n${body(p.light, p.data.light)}\n}`,
+    `:root {\n  --radius: ${s.pill ? '999px' : `${Math.round((s.radius / 14) * 0.625 * 1000) / 1000}rem`};\n${body(p.light, p.data.light)}\n}`,
     `.dark {\n${body(p.dark, p.data.dark)}\n}`,
     `/* Fonts: ${fontLink(t)} */\n@theme inline {\n  --font-sans: ${fontStack(fontById(t.body))};\n  --font-serif: ${fontStack(fontById(t.display))};\n  --font-mono: ${fontStack(fontById(t.mono))};\n}`,
   ].join('\n\n');
@@ -301,11 +333,38 @@ const SCALE_USE: Record<string, string> = {
   '4xl': 'h1, hero',
 };
 
-export function toPrompt(p: Palette, t: TypeInput = DEFAULT_TYPE): string {
+function shapeSection(s: ShapeInput): string {
+  const x = shapeTokens(s);
+  const preset = shapePresetOf(s);
+  const shadowRule =
+    s.shadow === 'none'
+      ? 'Surfaces are flat: separate them with `--border-width` outlines and the surface colours, no shadows.'
+      : s.shadow === 'hard'
+        ? 'Cards and popovers take `--shadow-card`, a hard offset shadow in the text colour; pair it with solid outlines.'
+        : 'Cards, menus and popovers take `--shadow-card`; nothing else casts a shadow.';
+  return `## Shape
+
+${preset ? `Preset: ${preset.name}. ` : ''}Radius ${s.radius}px on cards, density ${Math.round(s.density * 100)}%, ${s.border}px borders, ${s.shadow === 'none' ? 'flat' : s.shadow} elevation.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| \`--radius-sm\` | ${x.radius.sm} | badges, tags, checkboxes |
+| \`--radius-md\` | ${x.radius.md} | buttons, inputs, selects |
+| \`--radius-lg\` | ${x.radius.lg} | cards, panels, menus |
+| \`--radius-xl\` | ${x.radius.xl} | dialogs, hero media |
+| \`--control-height\` | ${x.controlHeight}px | buttons and inputs (small: 80%) |
+| \`--space-1…16\` | ${x.space.map((v) => v.px).join(' / ')}px | padding and gaps, on the 4px grid |
+
+1. Spacing comes only from \`--space-*\`; radius only from \`--radius-*\`.${s.pill ? '\n2. Buttons, inputs and badges are fully rounded (pills); cards keep `--radius-lg`.' : ''}
+${s.pill ? '3' : '2'}. ${shadowRule}
+${s.pill ? '4' : '3'}. Nested corners shrink: an element inside a padded card uses a radius no larger than the card's minus the padding.`;
+}
+
+export function toPrompt(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE): string {
   const failing = [...runChecks(p.light), ...runChecks(p.dark)].filter((r) => !r.pass).length;
   return `# Design system: ${colorName(p.roles.light.primary)}
 
-You're helping me build UI for my project. Take every colour and type decision from the system below — it's an OKLCH palette from Carmine, with each text and UI pair verified against WCAG 2 and APCA, chart colours checked for colour-blind separation, and a type scale to match.
+You're helping me build UI for my project. Take every colour, type and shape decision from the system below — it's an OKLCH palette from Carmine, with each text and UI pair verified against WCAG 2 and APCA, chart colours checked for colour-blind separation, and a type scale and shape to match.
 
 ## Pigments
 
@@ -316,10 +375,12 @@ ${pigmentTable(p)}
 Add these custom properties to the global stylesheet. Light is the default; dark applies when \`<html>\` has \`data-theme="dark"\`.
 
 \`\`\`css
-${toCss(p, false, t)}
+${toCss(p, false, t, s)}
 \`\`\`
 
 ${typeSection(t)}
+
+${shapeSection(s)}
 
 ## Where each token goes
 
@@ -342,7 +403,7 @@ ${typeSection(t)}
 
 ## Constraints
 
-1. No colour or font literals in components — hex, rgb, named colours and font names all go through a token.
+1. No colour, font, radius or spacing literals in components — they all go through a token.
 2. Neutrals carry most of each screen. Keep colour to about a third of it and the accent to roughly a tenth.
 3. One primary button per view; everything else is secondary or a plain link.
 4. Respect \`prefers-color-scheme\` until the user picks a theme, then store their choice.
@@ -362,17 +423,17 @@ ${failing ? `\n⚠ ${failing} pair(s) miss their target. Avoid them for small te
 
 // ---------- dispatch ----------
 
-export function exportPalette(p: Palette, format: Format, t: TypeInput = DEFAULT_TYPE): string {
+export function exportPalette(p: Palette, format: Format, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE): string {
   switch (format) {
     case 'prompt':
-      return toPrompt(p, t);
+      return toPrompt(p, t, s);
     case 'css':
-      return toCss(p, true, t);
+      return toCss(p, true, t, s);
     case 'tailwind':
-      return toTailwind(p, t);
+      return toTailwind(p, t, s);
     case 'shadcn':
-      return toShadcn(p, t);
+      return toShadcn(p, t, s);
     case 'json':
-      return toJson(p, t);
+      return toJson(p, t, s);
   }
 }

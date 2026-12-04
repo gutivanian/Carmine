@@ -159,7 +159,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 0 18px;
+    padding: calc(8px * var(--pv-d)) 0 calc(18px * var(--pv-d));
   }
   .hello {
     font-family: var(--pv-display);
@@ -171,9 +171,9 @@
     position: relative;
     display: grid;
     place-items: center;
-    width: 42px;
-    height: 42px;
-    border: 1px solid var(--c-border);
+    width: calc(42px * var(--pv-d));
+    height: calc(42px * var(--pv-d));
+    border: var(--pv-bw) solid var(--c-border);
     border-radius: 999px;
     background: var(--c-surface);
     color: var(--c-fg);
@@ -193,18 +193,18 @@
   .grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
   }
   .col {
     display: grid;
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
     align-content: start;
   }
   .balance {
     display: grid;
-    gap: 4px;
-    padding: 22px;
-    border-radius: 20px;
+    gap: calc(4px * var(--pv-d));
+    padding: calc(22px * var(--pv-d));
+    border-radius: calc(20px * var(--pv-rk));
     background: var(--c-primary-solid);
     color: var(--c-primary-fg);
   }
@@ -222,13 +222,13 @@
   .actions {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 16px;
+    gap: calc(8px * var(--pv-d));
+    margin-top: calc(16px * var(--pv-d));
   }
   .actions button {
     display: grid;
     justify-items: center;
-    gap: 6px;
+    gap: calc(6px * var(--pv-d));
     padding: 0;
     border: 0;
     background: none;
@@ -240,25 +240,26 @@
   .ic {
     display: grid;
     place-items: center;
-    width: 46px;
-    height: 46px;
+    width: calc(46px * var(--pv-d));
+    height: calc(46px * var(--pv-d));
     border-radius: 999px;
     background: var(--c-primary-hover);
   }
 
   .card {
     display: grid;
-    gap: 14px;
-    padding: 18px;
-    border: 1px solid var(--c-border);
-    border-radius: 18px;
+    gap: calc(14px * var(--pv-d));
+    padding: calc(18px * var(--pv-d));
+    border: var(--pv-bw) solid var(--c-border);
+    border-radius: calc(18px * var(--pv-rk));
     background: var(--c-surface);
+    box-shadow: var(--pv-shadow);
   }
   .card-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: calc(10px * var(--pv-d));
   }
   h2 {
     font-family: var(--pv-body);
@@ -269,7 +270,7 @@
   .spend {
     display: grid;
     grid-template-columns: 140px minmax(0, 1fr);
-    gap: 20px;
+    gap: calc(20px * var(--pv-d));
     align-items: center;
   }
   .spend svg {
@@ -288,7 +289,7 @@
   }
   .legend {
     display: grid;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -297,7 +298,7 @@
   .legend li {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
   }
   .legend .num {
     margin-left: auto;
@@ -305,7 +306,7 @@
   .key {
     width: 10px;
     height: 10px;
-    border-radius: 3px;
+    border-radius: calc(3px * var(--pv-rk) + var(--pv-pill));
   }
   .f-p-bg {
     background: var(--c-primary);
@@ -330,8 +331,8 @@
     display: grid;
     grid-template-columns: 36px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 12px;
-    padding: 10px 0;
+    gap: calc(12px * var(--pv-d));
+    padding: calc(10px * var(--pv-d)) 0;
     border-top: 1px solid var(--c-border);
   }
   .txns li:first-child {
@@ -340,8 +341,8 @@
   .ic-round {
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: calc(36px * var(--pv-d));
+    height: calc(36px * var(--pv-d));
     border-radius: 999px;
     background: var(--c-raised);
     color: var(--c-muted);
@@ -369,12 +370,12 @@
 
   .goal {
     display: grid;
-    gap: 6px;
+    gap: calc(6px * var(--pv-d));
   }
   .goal-row {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
     font-size: calc(14px * var(--fs-b));
   }
   .bar-track {
@@ -393,7 +394,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
   }
 
   .tabs {
@@ -402,15 +403,15 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 20px calc(-1 * clamp(14px, 3cqi, 32px)) 0;
-    padding: 8px 8px 12px;
+    padding: calc(8px * var(--pv-d)) calc(8px * var(--pv-d)) calc(12px * var(--pv-d));
     border-top: 1px solid var(--c-border);
     background: var(--c-bg);
   }
   .tabs button {
     display: grid;
     justify-items: center;
-    gap: 3px;
-    padding: 6px 0;
+    gap: calc(3px * var(--pv-d));
+    padding: calc(6px * var(--pv-d)) 0;
     border: 0;
     background: none;
     color: var(--c-muted);

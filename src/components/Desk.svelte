@@ -9,6 +9,7 @@
   import Legibility from './Legibility.svelte';
   import Segmented from './Segmented.svelte';
   import TypePanel from './TypePanel.svelte';
+  import ShapePanel from './ShapePanel.svelte';
 
   let { onlibrary }: { onlibrary: () => void } = $props();
 
@@ -130,6 +131,7 @@
   </section>
 
   <TypePanel />
+  <ShapePanel />
   <Legibility />
   <DataColors />
   <Balance />

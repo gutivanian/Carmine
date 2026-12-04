@@ -233,7 +233,7 @@
 <style>
   .bi {
     display: grid;
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
     padding: 18px clamp(14px, 3cqi, 28px) 32px;
     background: var(--c-bg);
     font-size: calc(14px * var(--fs-b));
@@ -245,7 +245,7 @@
     display: flex;
     justify-content: space-between;
     align-items: end;
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
     flex-wrap: wrap;
   }
   h1 {
@@ -260,7 +260,7 @@
     border-bottom: 1px solid var(--c-border);
   }
   .pages a {
-    padding: 8px 12px;
+    padding: calc(8px * var(--pv-d)) calc(12px * var(--pv-d));
     color: var(--c-muted);
     text-decoration: none;
     border-bottom: 2px solid transparent;
@@ -276,24 +276,25 @@
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    gap: 10px 14px;
-    padding: 12px;
-    border: 1px solid var(--c-border);
-    border-radius: 10px;
+    gap: calc(10px * var(--pv-d)) calc(14px * var(--pv-d));
+    padding: calc(12px * var(--pv-d));
+    border: var(--pv-bw) solid var(--c-border);
+    border-radius: calc(10px * var(--pv-rk));
     background: var(--c-surface);
+    box-shadow: var(--pv-shadow);
   }
   .seg {
     display: inline-flex;
-    padding: 3px;
+    padding: calc(3px * var(--pv-d));
     gap: 2px;
-    border-radius: 8px;
+    border-radius: calc(8px * var(--pv-rk) + var(--pv-pill));
     background: var(--c-raised);
   }
   .seg button {
-    height: 30px;
-    padding: 0 12px;
+    height: calc(30px * var(--pv-d));
+    padding: 0 calc(12px * var(--pv-d));
     border: 0;
-    border-radius: 6px;
+    border-radius: calc(6px * var(--pv-rk) + var(--pv-pill));
     background: transparent;
     color: var(--c-muted);
     font: inherit;
@@ -307,27 +308,28 @@
   }
   .slicer {
     display: grid;
-    gap: 3px;
+    gap: calc(3px * var(--pv-d));
     font-size: calc(12px * var(--fs-b));
     color: var(--c-muted);
   }
   .slicer .input {
-    height: 34px;
+    height: calc(34px * var(--pv-d));
     min-width: 140px;
     color: var(--c-fg);
   }
 
   .card {
-    border: 1px solid var(--c-border);
-    border-radius: 10px;
+    border: var(--pv-bw) solid var(--c-border);
+    border-radius: calc(10px * var(--pv-rk));
     background: var(--c-surface);
-    padding: 16px;
+    padding: calc(16px * var(--pv-d));
     min-width: 0;
+    box-shadow: var(--pv-shadow);
   }
   .kpis {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    gap: calc(12px * var(--pv-d));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -336,7 +338,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 80px;
     grid-template-rows: auto auto auto;
-    column-gap: 10px;
+    column-gap: calc(10px * var(--pv-d));
   }
   .kpi-v {
     font-family: var(--pv-body);
@@ -359,7 +361,7 @@
     grid-row: 1 / 4;
     align-self: center;
     width: 80px;
-    height: 28px;
+    height: calc(28px * var(--pv-d));
   }
   .spark path {
     fill: none;
@@ -372,7 +374,7 @@
   .grid {
     display: grid;
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    gap: 12px;
+    gap: calc(12px * var(--pv-d));
   }
   .full {
     grid-column: 1 / -1;
@@ -382,8 +384,8 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px 14px;
-    margin-bottom: 10px;
+    gap: calc(8px * var(--pv-d)) calc(14px * var(--pv-d));
+    margin-bottom: calc(10px * var(--pv-d));
   }
   h2 {
     font-family: var(--pv-body);
@@ -394,8 +396,8 @@
   .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 14px;
-    margin: 0 0 8px;
+    gap: calc(4px * var(--pv-d)) calc(14px * var(--pv-d));
+    margin: 0 0 calc(8px * var(--pv-d));
     padding: 0;
     list-style: none;
     font-size: calc(12.5px * var(--fs-b));
@@ -407,12 +409,12 @@
   .legend li {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: calc(6px * var(--pv-d));
   }
   .key {
     width: 10px;
     height: 10px;
-    border-radius: 3px;
+    border-radius: calc(3px * var(--pv-rk) + var(--pv-pill));
   }
   svg {
     display: block;
@@ -453,13 +455,13 @@
 
   .stacks {
     display: grid;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
   }
   .stack-row {
     display: grid;
     grid-template-columns: 64px minmax(0, 1fr);
     align-items: center;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
   }
   .cat-label {
     font-size: calc(12.5px * var(--fs-b));
@@ -467,7 +469,7 @@
   .stack {
     display: flex;
     gap: 2px;
-    height: 22px;
+    height: calc(22px * var(--pv-d));
   }
   .seg-fill {
     display: flex;
@@ -477,14 +479,14 @@
     flex-basis: 0;
   }
   .seg-fill:first-child {
-    border-radius: 4px 0 0 4px;
+    border-radius: calc(4px * var(--pv-rk) + var(--pv-pill)) 0 0 calc(4px * var(--pv-rk) + var(--pv-pill));
   }
   .seg-fill:last-child {
-    border-radius: 0 4px 4px 0;
+    border-radius: 0 calc(4px * var(--pv-rk) + var(--pv-pill)) calc(4px * var(--pv-rk) + var(--pv-pill)) 0;
   }
   .in-label {
-    padding: 0 4px;
-    border-radius: 4px;
+    padding: 0 calc(4px * var(--pv-d));
+    border-radius: calc(4px * var(--pv-rk) + var(--pv-pill));
     background: color-mix(in oklch, var(--c-surface) 82%, transparent);
     color: var(--c-fg);
     font-size: calc(11px * var(--fs-b));
@@ -504,20 +506,20 @@
     align-self: center;
   }
   .cell {
-    height: 22px;
-    border-radius: 3px;
+    height: calc(22px * var(--pv-d));
+    border-radius: calc(3px * var(--pv-rk) + var(--pv-pill));
   }
   .scale {
     display: flex;
     align-items: center;
     gap: 2px;
-    margin-top: 10px;
+    margin-top: calc(10px * var(--pv-d));
   }
   .scale span:first-child {
-    margin-right: 6px;
+    margin-right: calc(6px * var(--pv-d));
   }
   .scale span:last-child {
-    margin-left: 6px;
+    margin-left: calc(6px * var(--pv-d));
   }
   .scale-step {
     width: 22px;
@@ -534,7 +536,7 @@
   }
   th,
   td {
-    padding: 9px 10px;
+    padding: calc(9px * var(--pv-d)) calc(10px * var(--pv-d));
     text-align: left;
     border-bottom: 1px solid var(--c-border);
     font-weight: 400;
@@ -555,7 +557,7 @@
     display: inline-block;
     width: 90px;
     height: 8px;
-    margin-right: 8px;
+    margin-right: calc(8px * var(--pv-d));
     border-radius: 99px;
     background: var(--c-raised);
     vertical-align: middle;

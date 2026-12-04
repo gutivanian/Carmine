@@ -117,7 +117,7 @@
 <style>
   .doc {
     display: grid;
-    gap: 28px;
+    gap: calc(28px * var(--pv-d));
     justify-items: center;
     padding: 32px clamp(12px, 4cqi, 48px) 48px;
     background: var(--c-raised);
@@ -263,7 +263,7 @@
   .legend i {
     width: 1.4cqi;
     height: 1.4cqi;
-    border-radius: 0.3cqi;
+    border-radius: calc(0.3cqi * var(--pv-rk));
   }
   blockquote {
     margin: 0;
@@ -310,7 +310,7 @@
   }
   .callout {
     padding: 2cqi 2.4cqi;
-    border-radius: 1cqi;
+    border-radius: calc(1cqi * var(--pv-rk));
     background: var(--c-info-soft);
     font-size: calc(1.75cqi * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.69), 1.8));
   }

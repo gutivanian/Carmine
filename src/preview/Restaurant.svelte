@@ -153,7 +153,7 @@
   .nav {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: calc(28px * var(--pv-d));
     padding: 18px var(--gutter);
   }
   .logo {
@@ -164,7 +164,7 @@
   }
   .nav ul {
     display: flex;
-    gap: 22px;
+    gap: calc(22px * var(--pv-d));
     margin: 0 0 0 auto;
     padding: 0;
     list-style: none;
@@ -186,7 +186,7 @@
   }
   .hero-copy {
     display: grid;
-    gap: 18px;
+    gap: calc(18px * var(--pv-d));
     justify-items: start;
   }
   h1 {
@@ -202,13 +202,13 @@
   .facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 18px;
+    gap: calc(6px * var(--pv-d)) calc(18px * var(--pv-d));
     color: var(--c-muted);
   }
   .facts span {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: calc(6px * var(--pv-d));
   }
   .facts :global(svg) {
     color: var(--c-primary-text);
@@ -216,7 +216,7 @@
   .cta {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: calc(10px * var(--pv-d));
   }
   .plates {
     position: relative;
@@ -255,20 +255,20 @@
     justify-content: space-between;
     align-items: end;
     flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 20px;
+    gap: calc(16px * var(--pv-d));
+    margin-bottom: calc(20px * var(--pv-d));
   }
   h2 {
     font-size: calc(clamp(28px, 3.6cqi, 42px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 3.8), 1.8));
   }
   .courses {
     display: flex;
-    gap: 4px;
+    gap: calc(4px * var(--pv-d));
   }
   .courses button {
-    height: 36px;
-    padding: 0 16px;
-    border: 1px solid var(--c-border-strong);
+    height: calc(36px * var(--pv-d));
+    padding: 0 calc(16px * var(--pv-d));
+    border: var(--pv-bw) solid var(--c-border-strong);
     border-radius: 999px;
     background: transparent;
     color: var(--c-fg);
@@ -284,20 +284,20 @@
   .dishes {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 26px 48px;
+    gap: calc(26px * var(--pv-d)) calc(48px * var(--pv-d));
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .dishes li {
     display: grid;
-    gap: 4px;
+    gap: calc(4px * var(--pv-d));
     justify-items: start;
   }
   .dish-line {
     display: flex;
     align-items: baseline;
-    gap: 10px;
+    gap: calc(10px * var(--pv-d));
     width: 100%;
   }
   .dish-line h3 {
@@ -313,11 +313,11 @@
   }
   .tags {
     display: flex;
-    gap: 6px;
-    margin-top: 4px;
+    gap: calc(6px * var(--pv-d));
+    margin-top: calc(4px * var(--pv-d));
   }
   .note {
-    margin-top: 24px;
+    margin-top: calc(24px * var(--pv-d));
   }
 
   .book {
@@ -329,15 +329,16 @@
   }
   form {
     display: grid;
-    gap: 18px;
-    padding: 24px;
-    border-radius: 14px;
+    gap: calc(18px * var(--pv-d));
+    padding: calc(24px * var(--pv-d));
+    border-radius: calc(14px * var(--pv-rk));
     background: var(--c-surface);
+    box-shadow: var(--pv-shadow);
   }
   .row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: calc(12px * var(--pv-d));
   }
   fieldset {
     margin: 0;
@@ -345,20 +346,20 @@
     border: 0;
   }
   legend {
-    margin-bottom: 8px;
+    margin-bottom: calc(8px * var(--pv-d));
     font-size: calc(13px * var(--fs-b));
     font-weight: 550;
   }
   .times {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: calc(6px * var(--pv-d));
   }
   .time {
-    height: 36px;
-    padding: 0 12px;
-    border: 1px solid var(--c-border-strong);
-    border-radius: 8px;
+    height: calc(36px * var(--pv-d));
+    padding: 0 calc(12px * var(--pv-d));
+    border: var(--pv-bw) solid var(--c-border-strong);
+    border-radius: calc(8px * var(--pv-rk) + var(--pv-pill));
     background: var(--c-bg);
     color: var(--c-fg);
     font: inherit;
@@ -382,7 +383,7 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: calc(12px * var(--pv-d));
   }
 
   .visit {
@@ -397,7 +398,7 @@
   }
   th,
   td {
-    padding: 12px 0;
+    padding: calc(12px * var(--pv-d)) 0;
     border-bottom: 1px solid var(--c-border);
     text-align: left;
     font-weight: 400;
@@ -409,7 +410,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px 18px;
+    gap: calc(6px * var(--pv-d)) calc(18px * var(--pv-d));
     padding: 24px var(--gutter) 28px;
     background: var(--c-surface);
   }

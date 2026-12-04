@@ -42,6 +42,15 @@ import {
   type FontRole,
   type TypeInput,
 } from '../../shared/type.ts';
+import {
+  DEFAULT_SHAPE,
+  sanitizeShape,
+  SHAPE_PRESETS,
+  shapePresetOf,
+  shapeToStyle,
+  shuffleShape,
+  type ShapeInput,
+} from '../../shared/shape.ts';
 
 export const TEMPLATES = [
   { id: 'product', label: 'Product landing', group: 'Marketing' },
@@ -84,12 +93,13 @@ export type Vision = (typeof VISIONS)[number]['id'];
 /** Share of the visible preview painted by each colour family. */
 export type Coverage = { neutral: number; primary: number; secondary: number; accent: number; status: number };
 
-export type SavedPalette = PaletteInput & { id: string; name: string; createdAt: string; type?: TypeInput };
+export type SavedPalette = PaletteInput & { id: string; name: string; createdAt: string; type?: TypeInput; shape?: ShapeInput };
 
 type Snapshot = PaletteInput & {
   harmonyChoice: HarmonyChoice;
   darkPinned: Partial<Record<FiveKey, boolean>>;
   type: TypeInput;
+  shape: ShapeInput;
 };
 
 const HISTORY_LIMIT = 100;
@@ -157,6 +167,9 @@ class Studio {
   type = $state<TypeInput>({ ...DEFAULT_TYPE });
   /** When locked, Mix leaves the type alone. */
   typeLocked = $state(false);
+  /** Radius, pills, density, elevation and borders for the preview and exports. */
+  shape = $state<ShapeInput>({ ...DEFAULT_SHAPE });
+  shapeLocked = $state(false);
 
   /** The scheme being edited (and shown, unless split is on). */
   scheme = $state<Scheme>('light');
@@ -200,14 +213,16 @@ class Studio {
   previewStyle = $derived(this.scheme === 'dark' ? this.darkStyle : this.lightStyle);
   typeStyle = $derived(typeToStyle(this.type));
   pairing = $derived(pairingOf(this.type));
+  shapeStyle = $derived(shapeToStyle(this.shape));
+  shapePreset = $derived(shapePresetOf(this.shape));
   hash = $derived(
-    encodeState(this.input, { view: this.split ? 'split' : this.scheme, template: this.template, type: this.type }),
+    encodeState(this.input, { view: this.split ? 'split' : this.scheme, template: this.template, type: this.type, shape: this.shape }),
   );
   /** Pigments Mix is allowed to change: owned by the current set and not locked. */
   mixable = $derived(FIVE.filter((k) => ownsRole(this.flags, k) && !this.locks[k]));
   lockedCount = $derived(FIVE.filter((k) => ownsRole(this.flags, k) && this.locks[k]).length);
   /** Whether Mix has anything to change: an unlocked pigment or unlocked type. */
-  canMix = $derived(this.mixable.length > 0 || !this.typeLocked);
+  canMix = $derived(this.mixable.length > 0 || !this.typeLocked || !this.shapeLocked);
   canUndo = $derived(this.#past.length > 0);
   canRedo = $derived(this.#future.length > 0);
 
@@ -241,6 +256,8 @@ class Studio {
     // A link carries the whole look: one without type settings means the default type.
     if (url.type) this.type = url.type;
     else if (url.light && url.dark) this.type = { ...DEFAULT_TYPE };
+    if (url.shape) this.shape = url.shape;
+    else if (url.light && url.dark) this.shape = { ...DEFAULT_SHAPE };
     if (url.flags) this.flags = url.flags;
     if (url.status) this.status = url.status;
     if (url.harmony) this.harmony = url.harmony;
@@ -270,6 +287,7 @@ class Studio {
       harmonyChoice: this.harmonyChoice,
       darkPinned: { ...this.darkPinned },
       type: { ...this.type },
+      shape: { ...this.shape },
     };
   }
 
@@ -283,6 +301,7 @@ class Studio {
     this.harmonyChoice = s.harmonyChoice;
     this.darkPinned = { ...s.darkPinned };
     this.type = { ...s.type };
+    this.shape = { ...s.shape };
   }
 
   #push(s: Snapshot) {
@@ -392,6 +411,7 @@ class Studio {
     if (!this.canMix) return;
     this.commit(() => {
       if (!this.typeLocked) this.type = shuffleType(this.type);
+      if (!this.shapeLocked) this.shape = shuffleShape(this.shape);
       if (this.mixable.length === 0) return;
       const next = shuffle({
         light: this.light,
@@ -417,6 +437,7 @@ class Studio {
         this.harmony = p.harmony;
         this.tint = p.tint;
         if (p.type) this.type = sanitizeType(p.type) ?? this.type;
+        if (p.shape) this.shape = sanitizeShape(p.shape) ?? this.shape;
       } else {
         const pair = pairFromFive(p.roles);
         this.light = pair.light;
@@ -460,6 +481,22 @@ class Studio {
 
   resetType() {
     this.commit(() => (this.type = { ...DEFAULT_TYPE }));
+  }
+
+  // ---------- shape ----------
+
+  /** For sliders: call between beginEdit / endEdit so a drag is one undo step. */
+  setShape(patch: Partial<ShapeInput>) {
+    this.shape = { ...this.shape, ...patch };
+  }
+
+  commitShape(patch: Partial<ShapeInput>) {
+    this.commit(() => (this.shape = { ...this.shape, ...patch }));
+  }
+
+  setShapePreset(id: string) {
+    const p = SHAPE_PRESETS.find((x) => x.id === id);
+    if (p) this.commit(() => (this.shape = { ...p.shape }));
   }
 
   // ---------- prefs ----------
@@ -523,6 +560,7 @@ class Studio {
     const entry: SavedPalette = {
       ...$state.snapshot(this.input),
       type: $state.snapshot(this.type),
+      shape: $state.snapshot(this.shape),
       id: crypto.randomUUID(),
       name: name?.trim().slice(0, 60) || colorName(this.light.primary),
       createdAt: new Date().toISOString(),

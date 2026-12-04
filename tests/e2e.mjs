@@ -145,16 +145,22 @@ const other = (await hashParam(page, 'l')).slice(18);
 await mixBtn.click();
 check('unlocked pigments still change', (await hashParam(page, 'l')).slice(18) !== other);
 const typeLock = page.locator('.desk .type .head button[aria-pressed]');
-await typeLock.click(); // Mix also changes type unless it's locked
+const shapeLock = page.locator('.desk .shape .head button[aria-pressed]');
+await typeLock.click(); // Mix also changes type and shape unless they're locked
+await shapeLock.click();
 await setBtn('Single').click();
-check('Single + locked primary + locked type disables Mix', await mixBtn.isDisabled());
+check('Single + locked primary + locked type + locked shape disables Mix', await mixBtn.isDisabled());
 check('…and explains why', (await page.locator('.mix-hint.stuck').count()) === 1);
 await typeLock.click();
 check('unlocked type alone re-enables Mix', !(await mixBtn.isDisabled()));
 await typeLock.click();
+await shapeLock.click();
+check('unlocked shape alone re-enables Mix', !(await mixBtn.isDisabled()));
+await shapeLock.click();
 await lockBtn('Primary').click();
 check('unlock re-enables Mix', !(await mixBtn.isDisabled()));
 await typeLock.click();
+await shapeLock.click();
 await setBtn('Trio').click();
 // keyboard users: Tab onto a lock, Space must toggle it (not mix)
 await lockBtn('Accent').focus();
@@ -451,6 +457,78 @@ await page.keyboard.press('Escape');
   check('type: reset clears the hash', (await hashParam(page, 'f')) === null && (await hashParam(page, 'ty')) === null);
 }
 
+// ---------- shape ----------
+{
+  const shape = page.locator('.desk .shape');
+  const css = (sel, prop) => page.evaluate(([sel, prop]) => getComputedStyle(document.querySelector(sel))[prop], [sel, prop]);
+  await page.selectOption('label[title="Sample site"] select', 'product');
+  const reset = shape.locator('button[title="Reset shape"]');
+  if (await reset.isEnabled()) await reset.click();
+  check('shape: default leaves the hash alone', (await hashParam(page, 'sh')) === null);
+  check('shape: default button radius is 8px', (await css('.pv .pbtn', 'borderTopLeftRadius')) === '8px');
+
+  await shape.locator('label.row select').selectOption('brutalist');
+  await sleep(150);
+  check('shape: preset goes into the hash', (await hashParam(page, 'sh')) === '0.0.105.hard.2', await hashParam(page, 'sh'));
+  check('shape: square corners', (await css('.pv .pbtn', 'borderTopLeftRadius')) === '0px');
+  check('shape: hard shadow on cards', await page.evaluate(() => [...document.querySelectorAll('.pv *')].some((el) => getComputedStyle(el).boxShadow.includes('4px 4px 0px'))));
+  check('shape: 2px box borders', await page.evaluate(() => [...document.querySelectorAll('.pv .pbtn')].some((el) => getComputedStyle(el).borderTopWidth === '2px')));
+
+  await shape.locator('label.check input').check();
+  await sleep(100);
+  check('shape: pill controls', parseFloat(await css('.pv .pbtn', 'borderTopLeftRadius')) >= 20);
+  check('shape: preset shows Custom', (await shape.locator('label.row select').inputValue()) === '');
+
+  // sliders: keyboard, like a person would
+  const h0 = parseFloat(await css('.pv .pbtn', 'height'));
+  const density = shape.locator('.slider', { hasText: 'Density' }).locator('input');
+  await density.focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+  await sleep(150);
+  check('shape: density grows controls', parseFloat(await css('.pv .pbtn', 'height')) > h0, `${h0} → ${await css('.pv .pbtn', 'height')}`);
+  check('shape: density readout', (await shape.locator('.slider', { hasText: 'Density' }).locator('output').textContent()) === '125%');
+  const radius = shape.locator('.slider', { hasText: 'Radius' }).locator('input');
+  await radius.focus();
+  for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight');
+  await sleep(100);
+  check('shape: radius slider', (await shape.locator('.slider', { hasText: 'Radius' }).locator('output').textContent()) === '10px');
+  await page.mouse.click(500, 500); // Ctrl+Z inside an input is left to the input
+  await page.keyboard.press('Control+z');
+  check('shape: undo steps back one nudge', (await shape.locator('.slider', { hasText: 'Radius' }).locator('output').textContent()) === '9px');
+
+  // the roomiest setting must not break any template at desktop width
+  for (const t of templates) {
+    await page.selectOption('label[title="Sample site"] select', t);
+    await sleep(120);
+    const o = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+    if (o) check(`shape: ${t} fits at 125% density`, false);
+  }
+  check('shape: every template fits at 125% density', true);
+  await page.selectOption('label[title="Sample site"] select', 'product');
+  await page.screenshot({ path: `${OUT}/shape-brutalist-pill.png` });
+
+  const link = await page.evaluate(() => location.hash);
+  const p2 = await ctx.newPage();
+  await p2.goto(BASE + '/' + link, { waitUntil: 'networkidle' });
+  check('shape: share link restores the shape', parseFloat(await p2.evaluate(() => getComputedStyle(document.querySelector('.pv .pbtn')).borderTopLeftRadius)) >= 20);
+  await p2.close();
+
+  const sh0 = await hashParam(page, 'sh');
+  await mixBtn.click();
+  check('shape: Mix changes the shape', (await hashParam(page, 'sh')) !== sh0);
+  const sh1 = await hashParam(page, 'sh');
+  await shapeLock.click();
+  await mixBtn.click();
+  check('shape: locked shape survives Mix', (await hashParam(page, 'sh')) === sh1);
+  await shapeLock.click();
+
+  await page.locator('header.top button.copy').click();
+  await sleep(200);
+  check('shape: prompt has a Shape section', (await page.evaluate(() => navigator.clipboard.readText())).includes('## Shape'));
+  await reset.click();
+  check('shape: reset clears the hash', (await hashParam(page, 'sh')) === null);
+}
+
 // ---------- prompt / export ----------
 await page.locator('header.top button.copy').click();
 await sleep(200);
@@ -461,7 +539,7 @@ const dlg = page.locator('dialog[aria-labelledby=export-title]');
 check('export opens', await dlg.isVisible());
 for (const [label, needles] of [
   ['AI prompt', ['# Design system', '## Typography', '## Charts', 'Categorical (series 1 → 8)']],
-  ['CSS', [':root {', '--font-display:', '--text-4xl:', '--c-cat-1:', '--c-seq-7:', '--c-div-7:']],
+  ['CSS', [':root {', '--font-display:', '--text-4xl:', '--radius-lg:', '--space-4:', '--c-cat-1:', '--c-seq-7:', '--c-div-7:']],
   ['Tailwind', ['@theme inline', '--color-cat-8: var(--c-cat-8)', '--font-display:', '--text-2xl:']],
   ['shadcn', ['--primary-foreground', '--chart-5:']],
   ['JSON', ['"$type": "color"', '"categorical"', '"fontFamily"']],

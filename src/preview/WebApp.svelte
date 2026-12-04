@@ -247,16 +247,16 @@
   .side {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    padding: 20px 14px;
+    gap: calc(24px * var(--pv-d));
+    padding: calc(20px * var(--pv-d)) calc(14px * var(--pv-d));
     background: var(--c-surface);
     border-right: 1px solid var(--c-border);
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 0 8px;
+    gap: calc(8px * var(--pv-d));
+    padding: 0 calc(8px * var(--pv-d));
   }
   .logo {
     font-family: var(--pv-display);
@@ -274,9 +274,9 @@
   .side a {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: 8px;
+    gap: calc(10px * var(--pv-d));
+    padding: calc(8px * var(--pv-d)) calc(10px * var(--pv-d));
+    border-radius: calc(8px * var(--pv-rk) + var(--pv-pill));
     color: var(--c-muted);
     text-decoration: none;
     white-space: nowrap;
@@ -297,7 +297,7 @@
   .count {
     margin-left: auto;
     min-width: 22px;
-    padding: 0 6px;
+    padding: 0 calc(6px * var(--pv-d));
     border-radius: 999px;
     background: var(--c-primary-solid);
     color: var(--c-primary-fg);
@@ -308,9 +308,9 @@
   .me {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: calc(10px * var(--pv-d));
     margin-top: auto;
-    padding: 10px 8px 0;
+    padding: calc(10px * var(--pv-d)) calc(8px * var(--pv-d)) 0;
     border-top: 1px solid var(--c-border);
   }
   .me > span:last-child {
@@ -321,8 +321,8 @@
   .avatar {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
+    width: calc(34px * var(--pv-d));
+    height: calc(34px * var(--pv-d));
     border-radius: 999px;
     background: var(--c-secondary-solid);
     color: var(--c-secondary-fg);
@@ -334,14 +334,14 @@
   /* main */
   .main {
     display: grid;
-    gap: 22px;
+    gap: calc(22px * var(--pv-d));
     align-content: start;
     padding: 18px clamp(16px, 3cqi, 32px) 32px;
     min-width: 0;
   }
   .topbar {
     display: flex;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
     align-items: center;
   }
   .search {
@@ -356,8 +356,8 @@
     top: 12px;
   }
   .search .input {
-    padding-left: 36px;
-    height: 40px;
+    padding-left: calc(36px * var(--pv-d));
+    height: calc(40px * var(--pv-d));
   }
   .topbar .pbtn:first-of-type {
     margin-left: auto;
@@ -370,7 +370,7 @@
     display: flex;
     justify-content: space-between;
     align-items: end;
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
     flex-wrap: wrap;
   }
   h1 {
@@ -378,17 +378,17 @@
   }
   .range {
     display: inline-flex;
-    padding: 3px;
+    padding: calc(3px * var(--pv-d));
     gap: 2px;
-    border-radius: 8px;
+    border-radius: calc(8px * var(--pv-rk) + var(--pv-pill));
     background: var(--c-surface);
-    border: 1px solid var(--c-border);
+    border: var(--pv-bw) solid var(--c-border);
   }
   .range button {
-    height: 28px;
-    padding: 0 12px;
+    height: calc(28px * var(--pv-d));
+    padding: 0 calc(12px * var(--pv-d));
     border: 0;
-    border-radius: 6px;
+    border-radius: calc(6px * var(--pv-rk) + var(--pv-pill));
     background: transparent;
     color: var(--c-muted);
     font: inherit;
@@ -407,13 +407,13 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    border: 1px solid var(--c-border);
+    border: var(--pv-bw) solid var(--c-border);
     border-radius: var(--pv-radius);
   }
   .stats li {
     display: grid;
-    gap: 4px;
-    padding: 16px 18px;
+    gap: calc(4px * var(--pv-d));
+    padding: calc(16px * var(--pv-d)) calc(18px * var(--pv-d));
   }
   .stats li + li {
     border-left: 1px solid var(--c-border);
@@ -442,14 +442,14 @@
   .grid {
     display: grid;
     grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
   }
   .panel {
     display: grid;
-    gap: 14px;
+    gap: calc(14px * var(--pv-d));
     align-content: start;
-    padding: 18px;
-    border: 1px solid var(--c-border);
+    padding: calc(18px * var(--pv-d));
+    border: var(--pv-bw) solid var(--c-border);
     border-radius: var(--pv-radius);
     background: var(--c-bg);
   }
@@ -457,25 +457,25 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: calc(12px * var(--pv-d));
   }
   h2 {
     font-size: calc(19px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.06), 1.8));
   }
   .legend {
     display: flex;
-    gap: 14px;
+    gap: calc(14px * var(--pv-d));
     color: var(--c-muted);
   }
   .legend span {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: calc(6px * var(--pv-d));
   }
   .key {
     width: 10px;
     height: 10px;
-    border-radius: 3px;
+    border-radius: calc(3px * var(--pv-rk) + var(--pv-pill));
   }
   .f-key-p {
     background: var(--c-primary);
@@ -496,24 +496,24 @@
 
   .firings {
     display: grid;
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .firings li {
     display: grid;
-    gap: 4px;
+    gap: calc(4px * var(--pv-d));
   }
   .f-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
   }
   .bar {
     height: 6px;
-    margin-top: 4px;
+    margin-top: calc(4px * var(--pv-d));
     border-radius: 999px;
     background: var(--c-raised);
     overflow: hidden;
@@ -530,7 +530,7 @@
   }
   .table-wrap {
     overflow-x: auto;
-    margin: 0 -18px;
+    margin: 0 calc(-18px * var(--pv-d));
   }
   table {
     width: 100%;
@@ -539,7 +539,7 @@
   }
   th,
   td {
-    padding: 11px 18px;
+    padding: calc(11px * var(--pv-d)) calc(18px * var(--pv-d));
     text-align: left;
     white-space: nowrap;
     border-bottom: 1px solid var(--c-border);
@@ -567,11 +567,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: calc(12px * var(--pv-d));
   }
   .pages {
     display: flex;
-    gap: 6px;
+    gap: calc(6px * var(--pv-d));
   }
 
   .toggles {
@@ -584,8 +584,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    padding: 12px 0;
+    gap: calc(16px * var(--pv-d));
+    padding: calc(12px * var(--pv-d)) 0;
     border-bottom: 1px solid var(--c-border);
   }
   .toggles li > span {
@@ -593,7 +593,7 @@
   }
   .actions {
     display: flex;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
     flex-wrap: wrap;
   }
 
@@ -618,8 +618,8 @@
     .side {
       flex-direction: row;
       align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
+      gap: calc(12px * var(--pv-d));
+      padding: calc(12px * var(--pv-d)) calc(16px * var(--pv-d));
       border-right: 0;
       border-bottom: 1px solid var(--c-border);
       overflow-x: auto;

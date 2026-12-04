@@ -110,7 +110,7 @@
 <style>
   .deck {
     display: grid;
-    gap: 28px;
+    gap: calc(28px * var(--pv-d));
     justify-items: center;
     padding: 32px clamp(12px, 4cqi, 48px) 48px;
     background: var(--c-raised);
@@ -126,7 +126,7 @@
     aspect-ratio: 16 / 9;
     overflow: hidden;
     container-type: inline-size;
-    border-radius: 6px;
+    border-radius: calc(6px * var(--pv-rk) + var(--pv-pill));
     background: var(--c-bg);
     box-shadow: 0 1px 2px color-mix(in oklch, var(--c-fg) 12%, transparent), 0 10px 30px -12px color-mix(in oklch, var(--c-fg) 22%, transparent);
     padding: 6cqi 7cqi;
@@ -167,7 +167,7 @@
   }
   .title-art {
     height: 100%;
-    border-radius: 1.2cqi;
+    border-radius: calc(1.2cqi * var(--pv-rk));
     overflow: hidden;
   }
   .title-art :global(svg) {
@@ -241,7 +241,7 @@
     top: 0.75cqi;
     width: 0.9cqi;
     height: 0.9cqi;
-    border-radius: 0.2cqi;
+    border-radius: calc(0.2cqi * var(--pv-rk));
     background: var(--c-primary);
   }
   .points strong {
@@ -255,7 +255,7 @@
   .content-art {
     margin: 0;
     aspect-ratio: 1;
-    border-radius: 1.2cqi;
+    border-radius: calc(1.2cqi * var(--pv-rk));
     overflow: hidden;
   }
   .content-art :global(svg) {
@@ -293,7 +293,7 @@
   .key {
     width: 1.3cqi;
     height: 1.3cqi;
-    border-radius: 0.3cqi;
+    border-radius: calc(0.3cqi * var(--pv-rk));
   }
   .chart svg {
     width: 100%;
@@ -355,7 +355,7 @@
   .tiles li {
     display: grid;
     padding: 1.8cqi 2.2cqi;
-    border-radius: 1cqi;
+    border-radius: calc(1cqi * var(--pv-rk));
     background: var(--c-bg);
   }
   .tile-n {

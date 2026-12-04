@@ -125,14 +125,14 @@
   }
   .mast-actions {
     display: flex;
-    gap: 6px;
+    gap: calc(6px * var(--pv-d));
   }
   .pbtn.icon {
     width: 34px;
     padding: 0;
   }
   .title {
-    margin: 10px 0 6px;
+    margin: calc(10px * var(--pv-d)) 0 calc(6px * var(--pv-d));
     font-family: var(--pv-display);
     font-size: calc(clamp(40px, 9cqi, 112px) * clamp(0.75, var(--fs-b) * pow(var(--fs-k), 4), 1.35));
     font-weight: calc(600 + var(--pv-wshift));
@@ -143,8 +143,8 @@
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 4px 24px;
-    padding: 12px 0;
+    gap: calc(4px * var(--pv-d)) calc(24px * var(--pv-d));
+    padding: calc(12px * var(--pv-d)) 0;
     border-top: 1px solid var(--c-border);
     font-size: calc(14px * var(--fs-b));
   }
@@ -165,12 +165,12 @@
     padding: clamp(28px, 5cqi, 64px) var(--gutter);
   }
   .lead-art {
-    border-radius: 6px;
+    border-radius: calc(6px * var(--pv-rk) + var(--pv-pill));
     overflow: hidden;
   }
   .lead-copy {
     display: grid;
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
     justify-items: start;
   }
   h1 {
@@ -191,15 +191,15 @@
   .stories {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+    gap: calc(24px * var(--pv-d));
   }
   .story {
     display: grid;
-    gap: 12px;
+    gap: calc(12px * var(--pv-d));
     align-content: start;
   }
   .story-art {
-    border-radius: 6px;
+    border-radius: calc(6px * var(--pv-rk) + var(--pv-pill));
     overflow: hidden;
     aspect-ratio: 4 / 3;
   }
@@ -208,7 +208,7 @@
     height: 100%;
   }
   .story h2 {
-    margin: 10px 0 6px;
+    margin: calc(10px * var(--pv-d)) 0 calc(6px * var(--pv-d));
     font-size: calc(20px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.29), 1.8));
     line-height: 1.15;
   }
@@ -220,16 +220,16 @@
     text-decoration: underline;
   }
   .side {
-    padding-left: 24px;
+    padding-left: calc(24px * var(--pv-d));
     border-left: 1px solid var(--c-border);
   }
   .side-title {
     font-size: calc(18px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.82), 1.8));
-    margin-bottom: 12px;
+    margin-bottom: calc(12px * var(--pv-d));
   }
   .side ol {
     display: grid;
-    gap: 14px;
+    gap: calc(14px * var(--pv-d));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -237,7 +237,7 @@
   .side li {
     display: grid;
     grid-template-columns: 28px minmax(0, 1fr);
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
     font-size: calc(15px * var(--fs-b));
     line-height: calc(1.35 + var(--pv-lshift));
   }
@@ -265,14 +265,14 @@
   }
   .excerpt-body {
     display: grid;
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
     max-width: 62ch;
     font-size: calc(17px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.56), 1.8));
     line-height: calc(1.7 + var(--pv-lshift));
   }
   blockquote {
-    margin: 8px 0 0;
-    padding-top: 16px;
+    margin: calc(8px * var(--pv-d)) 0 0;
+    padding-top: calc(16px * var(--pv-d));
     border-top: 1px solid var(--c-border-strong);
     font-family: var(--pv-display);
     font-size: calc(clamp(22px, 2.6cqi, 30px) * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 2.46), 1.8));
@@ -285,7 +285,7 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: calc(20px * var(--pv-d));
     padding: clamp(32px, 5cqi, 56px) var(--gutter);
   }
   .letter h2 {
@@ -293,14 +293,14 @@
   }
   .letter form {
     display: flex;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
     flex: 0 1 420px;
   }
 
   .foot {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 18px;
+    gap: calc(6px * var(--pv-d)) calc(18px * var(--pv-d));
     align-items: baseline;
     padding: 22px var(--gutter) 28px;
     border-top: 1px solid var(--c-border);
@@ -312,7 +312,7 @@
   }
   .links {
     display: flex;
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
     margin-left: auto;
   }
 
@@ -321,7 +321,7 @@
       grid-template-columns: minmax(0, 1fr);
     }
     .side {
-      padding: 20px 0 0;
+      padding: calc(20px * var(--pv-d)) 0 0;
       border-left: 0;
       border-top: 1px solid var(--c-border);
     }
@@ -336,7 +336,7 @@
     }
     .story {
       grid-template-columns: 120px minmax(0, 1fr);
-      gap: 14px;
+      gap: calc(14px * var(--pv-d));
     }
     .story h2 {
       font-size: calc(17px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 0.56), 1.8));

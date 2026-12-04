@@ -134,14 +134,14 @@
   code {
     font-family: var(--pv-mono);
     font-size: 0.88em;
-    padding: 1px 5px;
-    border-radius: 5px;
+    padding: 1px calc(5px * var(--pv-d));
+    border-radius: calc(5px * var(--pv-rk) + var(--pv-pill));
     background: var(--c-surface);
   }
   .top {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
     padding: 12px clamp(16px, 3cqi, 28px);
     border-bottom: 1px solid var(--c-border);
     background: var(--c-bg);
@@ -149,7 +149,7 @@
   .logo {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
     font-weight: 650;
     font-size: calc(16px * var(--fs-b));
     white-space: nowrap;
@@ -157,9 +157,9 @@
   .glyph {
     display: grid;
     place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
+    width: calc(26px * var(--pv-d));
+    height: calc(26px * var(--pv-d));
+    border-radius: calc(7px * var(--pv-rk) + var(--pv-pill));
     background: var(--c-primary-solid);
     color: var(--c-primary-fg);
     font-family: var(--pv-mono);
@@ -178,17 +178,17 @@
     top: 13px;
   }
   .search .input {
-    height: 40px;
-    padding-left: 34px;
+    height: calc(40px * var(--pv-d));
+    padding-left: calc(34px * var(--pv-d));
     background: var(--c-surface);
   }
   kbd {
     position: absolute;
     right: 10px;
     top: 10px;
-    padding: 0 6px;
-    border: 1px solid var(--c-border-strong);
-    border-radius: 4px;
+    padding: 0 calc(6px * var(--pv-d));
+    border: var(--pv-bw) solid var(--c-border-strong);
+    border-radius: calc(4px * var(--pv-rk) + var(--pv-pill));
     font-family: var(--pv-mono);
     font-size: calc(12px * var(--fs-b));
   }
@@ -204,10 +204,10 @@
     position: sticky;
     top: 72px;
     align-self: start;
-    padding: 24px 0;
+    padding: calc(24px * var(--pv-d)) 0;
   }
   .group {
-    margin: 14px 0 6px;
+    margin: calc(14px * var(--pv-d)) 0 calc(6px * var(--pv-d));
     font-size: calc(12px * var(--fs-b));
     font-weight: 650;
     color: var(--c-muted);
@@ -221,8 +221,8 @@
   }
   .side a {
     display: block;
-    padding: 6px 10px;
-    border-radius: 7px;
+    padding: calc(6px * var(--pv-d)) calc(10px * var(--pv-d));
+    border-radius: calc(7px * var(--pv-rk) + var(--pv-pill));
     color: var(--c-fg);
     font-size: calc(14px * var(--fs-b));
     text-decoration: none;
@@ -238,15 +238,15 @@
 
   article {
     display: grid;
-    gap: 16px;
+    gap: calc(16px * var(--pv-d));
     align-content: start;
-    padding: 28px 0 56px;
+    padding: calc(28px * var(--pv-d)) 0 calc(56px * var(--pv-d));
     max-width: 760px;
   }
   .crumbs {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: calc(4px * var(--pv-d));
   }
   .crumbs :global(svg) {
     color: var(--c-muted);
@@ -258,7 +258,7 @@
     letter-spacing: -0.025em;
   }
   h2 {
-    margin-top: 12px;
+    margin-top: calc(12px * var(--pv-d));
     font-family: var(--pv-body);
     font-size: calc(22px * clamp(0.6, var(--fs-b) * pow(var(--fs-k), 1.72), 1.8));
     font-weight: 650;
@@ -270,9 +270,9 @@
   .callout {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: 10px;
+    gap: calc(12px * var(--pv-d));
+    padding: calc(14px * var(--pv-d)) calc(16px * var(--pv-d));
+    border-radius: calc(10px * var(--pv-rk));
     font-size: calc(14px * var(--fs-b));
   }
   .callout p {
@@ -291,26 +291,27 @@
   }
 
   .code {
-    border: 1px solid var(--c-border);
-    border-radius: 10px;
+    border: var(--pv-bw) solid var(--c-border);
+    border-radius: calc(10px * var(--pv-rk));
     overflow: hidden;
     background: var(--c-surface);
+    box-shadow: var(--pv-shadow);
   }
   .code-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 6px 8px 6px 14px;
+    padding: calc(6px * var(--pv-d)) calc(8px * var(--pv-d)) calc(6px * var(--pv-d)) calc(14px * var(--pv-d));
     border-bottom: 1px solid var(--c-border);
   }
   .copy {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 28px;
-    padding: 0 8px;
+    gap: calc(6px * var(--pv-d));
+    height: calc(28px * var(--pv-d));
+    padding: 0 calc(8px * var(--pv-d));
     border: 0;
-    border-radius: 6px;
+    border-radius: calc(6px * var(--pv-rk) + var(--pv-pill));
     background: transparent;
     color: var(--c-muted);
     font: inherit;
@@ -322,7 +323,7 @@
   }
   pre {
     margin: 0;
-    padding: 16px;
+    padding: calc(16px * var(--pv-d));
     overflow-x: auto;
     font-family: var(--pv-mono);
     font-size: calc(13px * var(--fs-b));
@@ -352,8 +353,8 @@
 
   .table-wrap {
     overflow-x: auto;
-    border: 1px solid var(--c-border);
-    border-radius: 10px;
+    border: var(--pv-bw) solid var(--c-border);
+    border-radius: calc(10px * var(--pv-rk));
   }
   table {
     width: 100%;
@@ -363,7 +364,7 @@
   }
   th,
   td {
-    padding: 10px 14px;
+    padding: calc(10px * var(--pv-d)) calc(14px * var(--pv-d));
     text-align: left;
     border-bottom: 1px solid var(--c-border);
     vertical-align: top;
@@ -386,9 +387,9 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 16px;
-    padding-top: 20px;
+    gap: calc(8px * var(--pv-d));
+    margin-top: calc(16px * var(--pv-d));
+    padding-top: calc(20px * var(--pv-d));
     border-top: 1px solid var(--c-border);
   }
   .voted {
@@ -398,14 +399,14 @@
   .pager {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: calc(12px * var(--pv-d));
   }
   .page-link {
     display: grid;
     gap: 2px;
-    padding: 14px 16px;
-    border: 1px solid var(--c-border);
-    border-radius: 10px;
+    padding: calc(14px * var(--pv-d)) calc(16px * var(--pv-d));
+    border: var(--pv-bw) solid var(--c-border);
+    border-radius: calc(10px * var(--pv-rk));
     color: var(--c-fg);
     font-weight: 600;
     text-decoration: none;
@@ -419,13 +420,13 @@
 
   .toc {
     display: grid;
-    gap: 8px;
+    gap: calc(8px * var(--pv-d));
     align-content: start;
   }
   .toc a {
     color: var(--c-muted);
     text-decoration: none;
-    padding-left: 10px;
+    padding-left: calc(10px * var(--pv-d));
     border-left: 2px solid transparent;
   }
   .toc a.current {
