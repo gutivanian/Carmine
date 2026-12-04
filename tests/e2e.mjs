@@ -46,9 +46,9 @@ check('hash written on load', (await page.evaluate(() => location.hash)).include
 
 // ---------- templates ----------
 const templates = await page.$$eval('label[title="Sample site"] option', (os) => os.map((o) => o.value));
-check('13 templates in dropdown', templates.length === 13, templates.join(','));
+check('14 templates in dropdown', templates.length === 14, templates.join(','));
 const groups = await page.$$eval('label[title="Sample site"] optgroup', (gs) => gs.map((g) => g.label));
-check('templates grouped', groups.join() === 'Marketing,Commerce,Content,Apps,Slides, BI & documents', groups.join());
+check('templates grouped', groups.join() === 'Marketing,Commerce,Content,Apps,Slides, BI & documents,Design system', groups.join());
 for (const t of templates) {
   await page.selectOption('label[title="Sample site"] select', t);
   await sleep(250);
@@ -368,7 +368,7 @@ await page.keyboard.press('Escape');
   check('type: pairing goes into the hash', (await hashParam(page, 'f')) === 'playfair-display.source-serif-4.ibm-plex-mono', await hashParam(page, 'f'));
   check('type: headings use the display family', (await pvStyle('.pv h1', 'fontFamily')).includes('Playfair Display'));
   check('type: body uses the body family', (await pvStyle('.pv', 'fontFamily')).includes('Source Serif 4'));
-  check('type: font stylesheet requested', (await page.locator('link[data-font="playfair-display"]').count()) === 1);
+  check('type: font stylesheet requested', (await page.locator('style[data-font="playfair-display"]').count()) === 1);
   await page.evaluate(() => document.fonts.ready);
   check('type: display font actually loads', await page.evaluate(() => document.fonts.check('600 32px "Playfair Display"')));
 

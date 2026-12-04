@@ -52,9 +52,14 @@
       }
       kb = bytes ? Math.round(bytes / 1024) : null;
     };
-    // Fonts arrive after their stylesheets, and only once text uses them: look a few times.
-    const timers = [400, 1500, 4000].map((ms) => setTimeout(measure, ms));
-    return () => timers.forEach(clearTimeout);
+    // Fonts arrive after their stylesheets, and only once text uses them: measure now and again
+    // whenever another font file finishes.
+    measure();
+    const observer = new PerformanceObserver((list) => {
+      if (list.getEntries().some((e) => e.name.startsWith('https://fonts.gstatic.com/s/'))) measure();
+    });
+    observer.observe({ type: 'resource' });
+    return () => observer.disconnect();
   });
   const GRADE_LABEL: Record<Grade, string> = { pass: 'OK', warn: 'Check', fail: 'Fix' };
 

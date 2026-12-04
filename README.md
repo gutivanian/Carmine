@@ -1,6 +1,6 @@
 # Carmine
 
-A palette and type studio built around a pigment desk. Mix one to nine pigments, tune each in OKLCH, pair three font families on a modular scale, and judge them on thirteen samples — product landing, design studio, conference, restaurant, shop, magazine, developer docs, portfolio, admin dashboard, banking app, a presentation deck, a BI dashboard and a report document — at any screen size, in light, dark, or both at once with a draggable wipe. Every derived colour is checked against WCAG 2 and APCA, the preview can simulate colour-vision deficiencies, and a live *Balance* meter shows how much of the screen each colour actually covers.
+A palette and type studio built around a pigment desk. Mix one to nine pigments, tune each in OKLCH, pair three font families on a modular scale, and judge them on fourteen samples — product landing, design studio, conference, restaurant, shop, magazine, developer docs, portfolio, admin dashboard, banking app, a presentation deck, a BI dashboard, a report document and a component sheet — at any screen size, in light, dark, or both at once with a draggable wipe. Every derived colour is checked against WCAG 2 and APCA, the preview can simulate colour-vision deficiencies, and a live *Balance* meter shows how much of the screen each colour actually covers.
 
 ## Run it
 
@@ -33,7 +33,7 @@ npm run build && npm run preview                 # in one terminal
 npm run test:e2e                                 # in another (BASE=… to test a deployed URL)
 ```
 
-The end-to-end suite drives every feature in Chromium — all thirteen templates, all eight screen sizes, the four pigment sets, Mix / locks / undo, the OKLCH editor, light / dark / split, vision filters, legibility fixes, balance, library save / undo-delete / reload, prompt and every export format, chart-token painting, share links, the hidden desk and a 390 px phone — and writes screenshots to `test-results/`.
+The end-to-end suite drives every feature in Chromium — all fourteen templates, all eight screen sizes, the four pigment sets, Mix / locks / undo, the OKLCH editor, light / dark / split, vision filters, legibility fixes, balance, library save / undo-delete / reload, prompt and every export format, chart-token painting, share links, the hidden desk and a 390 px phone — and writes screenshots to `test-results/`.
 
 ## What it does
 
@@ -43,7 +43,7 @@ The end-to-end suite drives every feature in Chromium — all thirteen templates
 | **Type** | Headings, body and code families from the whole Google Fonts catalogue — 1,400+ families with a fully designed Latin, searchable and filterable by sans, serif, slab, display, handwriting and mono, each name shown in its own face — or one of 52 curated pairings. Under the heading font, *Pairs with* suggests four body faces: the ones curated pairings give it, then the usual contrast rule (serif, slab, display and handwritten headings over a plain sans; sans headings over a serif or a sans). Body size, scale ratio (major second → perfect fifth), heading weight, heading tracking and body leading. Every template's sizes follow the scale; large display sizes are bounded so heroes keep their layout. Mix swaps the pairing too unless the type is locked. |
 | **Type checks** | Under the type controls: body size, line height, whether the body face is a headline cut (condensed, black, display), heading contrast when one family does both jobs, the hero size on phones, and the fonts actually downloaded (KB, from Resource Timing). |
 | **Shape** | Card radius (smaller corners scale with it), pill controls, density (padding, gaps and control heights, 80–125%), elevation (flat, soft, lifted, hard — shadows tinted toward the primary) and border weight. Nine presets from Sharp to Brutalist; Mix swaps the preset unless the shape is locked. |
-| **Sample site** | Dropdown of thirteen templates grouped as Marketing, Commerce, Content, Apps and Slides, BI & documents. |
+| **Sample site** | Dropdown of fourteen templates grouped as Marketing, Commerce, Content, Apps, Slides, BI & documents, and Design system — a component sheet with every button, field, badge, alert, tab, table and card state. |
 | **Chart colours** | An 8-colour categorical theme, a 7-step sequential and a 7-step diverging scale, mixed from your pigments per theme, so the deck, BI and report samples (and any chart you build) stay on-palette. Categorical slots stay in the lightness band, keep chroma ≥ 0.10, clear 3:1 on the card, and keep neighbours ΔE ≥ 8 under protan/deutan simulation and ≥ 15 for typical vision (OKLab ×100, Machado 2009). The desk shows the scales and the verdict. |
 | **Screen size** | Fit to window, or a real width — desktop 1440, laptop 1280, tablet 1024/768, phone 430/390/360. Wider frames are scaled down to fit and say so. |
 | **Hide the desk** | The panel button (or `P`) folds the desk into a slim strip of pigment drops, so the preview gets the full width. Click a drop to jump straight back into its editor. |
@@ -72,7 +72,7 @@ Button labels pick whichever of near-white or near-black needs the smaller shift
 
 ```
 shared/   colour maths, palette model, chart palettes (dataviz.ts), type system (type.ts), exporters, presets, URL codec
-src/      Svelte 5 app (runes); src/preview/ holds the thirteen sample sites and the split/vision stage
+src/      Svelte 5 app (runes); src/preview/ holds the fourteen sample sites and the split/vision stage
 public/   icons, manifest and host headers, copied into dist/ as-is
 brand/    source logos for `npm run icons`
 tests/    Playwright end-to-end suite

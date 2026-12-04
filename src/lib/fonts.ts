@@ -5,14 +5,20 @@ import { fontHref, fontNameHref, type Font } from '../../shared/type.ts';
 
 const loaded = new Set<string>();
 
-export function ensureFont(font: Font) {
+export async function ensureFont(font: Font) {
   if (loaded.has(font.id) || typeof document === 'undefined') return;
   loaded.add(font.id);
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = fontHref(font);
-  link.dataset.font = font.id;
-  document.head.append(link);
+  // Fetched and inlined rather than linked: Chrome leaves font files requested by a cross-origin
+  // stylesheet out of Resource Timing, and the type checks measure downloads from there.
+  try {
+    const css = await (await fetch(fontHref(font))).text();
+    const style = document.createElement('style');
+    style.dataset.font = font.id;
+    style.textContent = css;
+    document.head.append(style);
+  } catch {
+    loaded.delete(font.id); // offline or blocked: the preview keeps its fallback faces
+  }
 }
 
 const named = new Set<string>();

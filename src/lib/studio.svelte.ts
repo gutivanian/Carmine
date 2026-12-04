@@ -67,6 +67,7 @@ export const TEMPLATES = [
   { id: 'slides', label: 'Presentation deck', group: 'Slides, BI & documents' },
   { id: 'bi', label: 'BI dashboard', group: 'Slides, BI & documents' },
   { id: 'report', label: 'Report document', group: 'Slides, BI & documents' },
+  { id: 'components', label: 'Component sheet', group: 'Design system' },
 ] as const;
 export type Template = (typeof TEMPLATES)[number]['id'];
 

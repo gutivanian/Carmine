@@ -2,6 +2,7 @@
   import type { Scheme } from '../../shared/palette.ts';
   import { studio } from '../lib/studio.svelte.ts';
   import Banking from './Banking.svelte';
+  import Components from './Components.svelte';
   import BiReport from './BiReport.svelte';
   import Report from './Report.svelte';
   import Slides from './Slides.svelte';
@@ -31,6 +32,7 @@
     slides: Slides,
     bi: BiReport,
     report: Report,
+    components: Components,
   };
   const Current = $derived(PAGES[studio.template]);
 
