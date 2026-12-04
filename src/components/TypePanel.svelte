@@ -16,6 +16,7 @@
     type FontRole,
     type TypeInput,
   } from '../../shared/type.ts';
+  import { checkType, gstaticDir, weightGrade, type Grade } from '../../shared/typecheck.ts';
   import { ensureFontName, nameFamily } from '../lib/fonts.ts';
   import { studio } from '../lib/studio.svelte.ts';
   import FontPicker from './FontPicker.svelte';
@@ -36,6 +37,26 @@
   $effect(() => {
     for (const f of ideas) ensureFontName(f);
   });
+
+  const checks = $derived(checkType(t));
+
+  // What the three families actually cost, from Resource Timing (gstatic sends Timing-Allow-Origin).
+  let kb = $state<number | null>(null);
+  $effect(() => {
+    const dirs = new Set([t.display, t.body, t.mono].map((id) => gstaticDir(fontById(id).family)));
+    const measure = () => {
+      let bytes = 0;
+      for (const e of performance.getEntriesByType('resource') as PerformanceResourceTiming[]) {
+        const m = /^https:\/\/fonts\.gstatic\.com\/s\/([^/]+)\//.exec(e.name);
+        if (m && dirs.has(m[1])) bytes += e.encodedBodySize || e.transferSize;
+      }
+      kb = bytes ? Math.round(bytes / 1024) : null;
+    };
+    // Fonts arrive after their stylesheets, and only once text uses them: look a few times.
+    const timers = [400, 1500, 4000].map((ms) => setTimeout(measure, ms));
+    return () => timers.forEach(clearTimeout);
+  });
+  const GRADE_LABEL: Record<Grade, string> = { pass: 'OK', warn: 'Check', fail: 'Fix' };
 
   type Slider = { key: 'base' | 'weight' | 'leading' | 'track'; label: string; step: number; show: (v: number) => string };
   const SLIDERS: Slider[] = [
@@ -134,6 +155,17 @@
       />
     </label>
   {/each}
+
+  <ul class="checks" aria-label="Type checks">
+    {#each checks as c (c.id)}
+      <li class={c.grade}>
+        <span>{c.label}</span><output>{c.value}</output><b>{GRADE_LABEL[c.grade]}</b>
+      </li>
+    {/each}
+    <li class={kb === null ? 'pending' : weightGrade(kb)} data-check="weight">
+      <span>Font download</span><output>{kb === null ? '…' : `${kb} KB`}</output><b>{kb === null ? '' : GRADE_LABEL[weightGrade(kb)]}</b>
+    </li>
+  </ul>
 </section>
 
 <style>
@@ -272,6 +304,45 @@
     font-weight: 600;
   }
 
+  .checks {
+    display: grid;
+    gap: 2px;
+    margin: 4px 0 0;
+    padding: 8px 0 0;
+    border-top: 1px solid var(--ui-rule);
+    list-style: none;
+    font-size: var(--text-xs);
+  }
+  .checks li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 44px;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+  }
+  .checks output {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--ui-muted);
+  }
+  .checks b {
+    justify-self: end;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-2xs);
+  }
+  .checks .pass b {
+    background: var(--ui-ok-soft);
+    color: var(--ui-ok);
+  }
+  .checks .warn b {
+    background: color-mix(in oklch, var(--ui-warn) 14%, var(--ui-paper));
+    color: var(--ui-warn);
+  }
+  .checks .fail b {
+    background: var(--ui-bad-soft);
+    color: var(--ui-bad);
+  }
   .slider {
     display: grid;
     gap: 4px;

@@ -443,6 +443,26 @@ await page.keyboard.press('Escape');
   check('type: Leading slider changes body line height', parseFloat(await pvStyle('.pv', 'lineHeight')) / 18 > 1.62);
   await page.screenshot({ path: `${OUT}/type-editorial.png` });
 
+  // checks
+  const checks = type.locator('.checks li');
+  const grade = async (label) => (await checks.filter({ hasText: label }).getAttribute('class')).split(' ')[0];
+  check('type checks: six rows', (await checks.count()) === 6);
+  check('type checks: hero flags a 1.5 scale at 18px', (await grade('Hero on phones')) === 'fail');
+  await page.waitForFunction(() => /KB/.test(document.querySelector('.checks [data-check=weight] output')?.textContent ?? ''), null, { timeout: 8000 }).catch(() => {});
+  check('type checks: font download measured', /\d+ KB/.test(await type.locator('.checks [data-check=weight] output').textContent()), await type.locator('.checks [data-check=weight] output').textContent());
+  await row('Scale').selectOption('1.2');
+  await sleep(100);
+  check('type checks: a gentler scale passes the hero check', (await grade('Hero on phones')) === 'pass');
+  await picker('Body').locator('button.current').click();
+  await picker('Body').locator('input').pressSequentially('oswald', { delay: 30 });
+  await sleep(100);
+  await page.keyboard.press('Enter');
+  await sleep(100);
+  check('type checks: a headline cut as body is flagged', (await grade('Body face')) === 'warn');
+  await page.mouse.click(500, 500);
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z');
+
   // links made before the full catalogue still resolve
   const legacy = await ctx.newPage();
   await legacy.goto(BASE + '/#f=jakarta.source-serif.plex-mono', { waitUntil: 'networkidle' });
