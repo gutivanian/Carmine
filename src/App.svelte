@@ -21,6 +21,7 @@
   import Segmented from './components/Segmented.svelte';
   import Toasts from './components/Toasts.svelte';
   import { copyText } from './lib/clipboard.ts';
+  import { importImage } from './lib/import.ts';
   import { DEVICES, studio, TEMPLATES, VISIONS, type Device, type Template, type Vision } from './lib/studio.svelte.ts';
   import { toasts } from './lib/toast.svelte.ts';
   import Preview from './preview/Preview.svelte';
@@ -62,6 +63,25 @@
     copied = true;
     clearTimeout(copiedTimer);
     copiedTimer = setTimeout(() => (copied = false), 1800);
+  }
+
+  // Drop an image anywhere to mix a palette from it.
+  let dropping = $state(false);
+  const hasFile = (e: DragEvent) => [...(e.dataTransfer?.types ?? [])].includes('Files');
+  function ondragover(e: DragEvent) {
+    if (!hasFile(e)) return;
+    e.preventDefault();
+    dropping = true;
+  }
+  function ondragleave(e: DragEvent) {
+    if (!e.relatedTarget) dropping = false;
+  }
+  function ondrop(e: DragEvent) {
+    if (!hasFile(e)) return;
+    e.preventDefault();
+    dropping = false;
+    const file = e.dataTransfer?.files[0];
+    if (file) importImage(file);
   }
 
   let swallowSpaceUp = false;
@@ -118,7 +138,9 @@
   }
 </script>
 
-<svelte:window {onkeydown} {onkeyup} {onpointerdown} {onfocusin} />
+<svelte:window {onkeydown} {onkeyup} {onpointerdown} {onfocusin} {ondragover} {ondragleave} {ondrop} />
+
+{#if dropping}<div class="drop" aria-hidden="true"><span>Drop to mix</span></div>{/if}
 
 <header class="top">
   <a class="mark" href="/" aria-label="Carmine, start over">
@@ -231,6 +253,24 @@
 <Toasts />
 
 <style>
+  .drop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: var(--ui-scrim);
+    pointer-events: none;
+  }
+  .drop span {
+    padding: 14px 22px;
+    border: 2px dashed var(--ui-on-ink);
+    border-radius: var(--radius-lg);
+    background: var(--ui-ink);
+    color: var(--ui-on-ink);
+    font-family: var(--font-mark);
+    font-size: 1.25rem;
+  }
   .top {
     position: sticky;
     top: 0;

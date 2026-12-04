@@ -451,6 +451,11 @@ class Studio {
     });
   }
 
+  /** Five pigments from outside (an image), as one undoable step; dark follows from light. */
+  applyFive(five: Five, name = 'Image') {
+    this.applyPreset({ id: 'import', name, roles: { ...five, ...DEFAULT_STATUS } });
+  }
+
   /** A whole look: palette, type pairing and shape in one undoable step. */
   applyStyle(s: Style) {
     this.commit(() => {

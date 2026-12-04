@@ -1,5 +1,7 @@
 <script lang="ts">
+  import ImageUp from '@lucide/svelte/icons/image-up';
   import Library from '@lucide/svelte/icons/library';
+  import { importImage } from '../lib/import.ts';
   import PanelRightClose from '@lucide/svelte/icons/panel-right-close';
   import { HARMONIES, type HarmonyChoice, type RoleKey, type SchemeName } from '../../shared/palette.ts';
   import { studio } from '../lib/studio.svelte.ts';
@@ -102,7 +104,22 @@
   <section class="mix" aria-label="Mix">
     <div class="mix-head">
       <h2>Mixing</h2>
-      <button type="button" class="btn" onclick={onlibrary}><Library strokeWidth={1.75} />Library</button>
+      <span class="mix-acts">
+        <label class="btn" title="Mix a palette from an image (or drop one on the page)">
+          <ImageUp strokeWidth={1.75} />Image
+          <input
+            class="sr-only"
+            type="file"
+            accept="image/*"
+            onchange={(e) => {
+              const f = e.currentTarget.files?.[0];
+              if (f) importImage(f);
+              e.currentTarget.value = '';
+            }}
+          />
+        </label>
+        <button type="button" class="btn" onclick={onlibrary}><Library strokeWidth={1.75} />Library</button>
+      </span>
     </div>
     <p class="mix-hint" class:stuck={studio.mixable.length === 0}>{mixHint}</p>
     <label class="rule">
@@ -216,6 +233,17 @@
   .mix {
     display: grid;
     gap: 10px;
+  }
+  .mix-acts {
+    display: flex;
+    gap: 6px;
+  }
+  .mix-acts label {
+    cursor: pointer;
+  }
+  .mix-acts label:focus-within {
+    outline: 2px solid var(--ui-focus);
+    outline-offset: 2px;
   }
   .mix-head {
     display: flex;

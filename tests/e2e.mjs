@@ -7,6 +7,7 @@
 // Runs against any static host serving the build, e.g. BASE=https://carmine.example.com.
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
+import sharp from 'sharp';
 
 const OUT = 'test-results';
 mkdirSync(OUT, { recursive: true });
@@ -565,6 +566,56 @@ await page.keyboard.press('Escape');
   check('shape: prompt has a Shape section', (await page.evaluate(() => navigator.clipboard.readText())).includes('## Shape'));
   await reset.click();
   check('shape: reset clears the hash', (await hashParam(page, 'sh')) === null);
+}
+
+// ---------- palette from an image ----------
+{
+  const block = (w, h, background) => sharp({ create: { width: w, height: h, channels: 3, background } }).png().toBuffer();
+  const logo = await sharp({ create: { width: 160, height: 100, channels: 3, background: '#f4efe6' } })
+    .composite([
+      { input: await block(80, 50, '#0f766e'), left: 10, top: 10 },
+      { input: await block(30, 20, '#f97316'), left: 110, top: 65 },
+    ])
+    .png()
+    .toBuffer();
+  const rgb = (hex) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const five = async () => {
+    const l = await hashParam(page, 'l');
+    return { text: l.slice(0, 6), background: l.slice(6, 12), primary: l.slice(12, 18), accent: l.slice(24, 30) };
+  };
+  const before = await hashParam(page, 'l');
+  await page.locator('.desk .mix-acts input[type=file]').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: logo });
+  await page.waitForFunction((b) => new URLSearchParams(location.hash.slice(1)).get('l') !== b, before, { timeout: 5000 }).catch(() => {});
+  const got = await five();
+  const [pr, pg, pb] = rgb(got.primary);
+  const [ar, , ab] = rgb(got.accent);
+  check('image: light canvas becomes the background', rgb(got.background).every((v) => v > 225), got.background);
+  check('image: the biggest colour becomes primary (teal)', pg > pr && pb > pr, got.primary);
+  check('image: the contrasting colour becomes accent (orange)', ar > ab, got.accent);
+  check('image: toast names the file', (await page.locator('.toast', { hasText: 'logo.png' }).count()) === 1);
+  await page.locator('.toast button', { hasText: 'Undo' }).click();
+  check('image: undo from the toast', (await hashParam(page, 'l')) === before);
+
+  // drag and drop a dark picture anywhere
+  const night = await sharp({ create: { width: 120, height: 120, channels: 3, background: '#111827' } })
+    .composite([{ input: await block(50, 50, '#38bdf8'), left: 20, top: 20 }])
+    .png()
+    .toBuffer();
+  const dt = await page.evaluateHandle((bytes) => {
+    const d = new DataTransfer();
+    d.items.add(new File([new Uint8Array(bytes)], 'night.png', { type: 'image/png' }));
+    return d;
+  }, [...night]);
+  await page.dispatchEvent('main', 'dragover', { dataTransfer: dt });
+  check('image: dragging a file shows the drop target', (await page.locator('.drop').count()) === 1);
+  await page.dispatchEvent('main', 'drop', { dataTransfer: dt });
+  await page.waitForFunction((b) => new URLSearchParams(location.hash.slice(1)).get('l') !== b, before, { timeout: 5000 }).catch(() => {});
+  const dark = (await hashParam(page, 'd')).slice(6, 12);
+  check('image: a dark picture fills the dark scheme', rgb(dark).every((v) => v < 50), dark);
+  check('image: toast names the dropped file', (await page.locator('.toast', { hasText: 'night.png' }).count()) === 1);
+  check('image: drop target clears', (await page.locator('.drop').count()) === 0);
+  await page.mouse.click(500, 500);
+  await page.keyboard.press('Control+z');
 }
 
 // ---------- prompt / export ----------
