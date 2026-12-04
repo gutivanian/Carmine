@@ -341,18 +341,50 @@ await page.keyboard.press('Escape');
 
   await row('Pairing').selectOption('editorial');
   await sleep(150);
-  check('type: pairing goes into the hash', (await hashParam(page, 'f')) === 'playfair.source-serif.plex-mono');
+  check('type: pairing goes into the hash', (await hashParam(page, 'f')) === 'playfair-display.source-serif-4.ibm-plex-mono', await hashParam(page, 'f'));
   check('type: headings use the display family', (await pvStyle('.pv h1', 'fontFamily')).includes('Playfair Display'));
   check('type: body uses the body family', (await pvStyle('.pv', 'fontFamily')).includes('Source Serif 4'));
-  check('type: font stylesheet requested', (await page.locator('link[data-font="playfair"]').count()) === 1);
+  check('type: font stylesheet requested', (await page.locator('link[data-font="playfair-display"]').count()) === 1);
   await page.evaluate(() => document.fonts.ready);
   check('type: display font actually loads', await page.evaluate(() => document.fonts.check('600 32px "Playfair Display"')));
 
-  await row('Headings').selectOption('bebas');
+  // font picker: full catalogue, search, categories, keyboard
+  const picker = (label) => type.locator('.picker', { hasText: label });
+  await picker('Headings').locator('button.current').click();
+  const pop = picker('Headings').locator('.pop');
+  const optionCount = () => pop.locator('[role=option]').count();
+  const total = await optionCount();
+  check('type: picker lists the whole catalogue', total > 1000, String(total));
+  check('type: picker opens on the current family', (await pop.locator('[role=option][aria-selected=true]').textContent()).includes('Playfair Display'));
+  await page.waitForFunction(() => document.querySelectorAll('style[data-font-name]').length > 3, null, { timeout: 10000 }).catch(() => {});
+  check('type: visible rows load their name glyphs', (await page.locator('style[data-font-name]').count()) > 3);
+  await pop.locator('input').pressSequentially('bebas', { delay: 40 });
+  await sleep(150);
+  check('type: search narrows the list', (await optionCount()) < 5 && (await pop.locator('[role=option]').first().textContent()).includes('Bebas Neue'));
+  await pop.locator('input').fill('zzzz-nothing');
+  await sleep(100);
+  check('type: no match says so', (await pop.locator('.none').count()) === 1);
+  await pop.locator('input').fill('');
+  await pop.locator('.cats button', { hasText: 'Hand' }).click();
+  const hand = await optionCount();
+  check('type: category filter', hand > 50 && hand < total, String(hand));
+  await pop.locator('.cats button', { hasText: 'All' }).click();
+  await pop.locator('input').pressSequentially('bebas neue', { delay: 30 });
+  await sleep(100);
+  await page.keyboard.press('Enter');
+  await sleep(150);
+  check('type: Enter picks the highlighted family', (await hashParam(page, 'f')) === 'bebas-neue.source-serif-4.ibm-plex-mono', await hashParam(page, 'f'));
+  check('type: picker closes after picking', (await picker('Headings').locator('.pop').count()) === 0);
   check('type: custom mix shows as Custom', (await row('Pairing').inputValue()) === '');
   check('type: one-weight family disables Weight', await type.locator('.slider', { hasText: 'Weight' }).locator('input').isDisabled());
+  await picker('Body').locator('button.current').click();
+  await picker('Body').locator('input').pressSequentially('lora', { delay: 30 });
+  await sleep(100);
+  await page.keyboard.press('Escape');
+  check('type: Escape closes without picking', (await picker('Body').locator('.pop').count()) === 0 && (await hashParam(page, 'f')).includes('source-serif-4'));
+  await page.mouse.click(500, 500);
   await page.keyboard.press('Control+z');
-  check('type: undo restores the family', (await hashParam(page, 'f')) === 'playfair.source-serif.plex-mono');
+  check('type: undo restores the family', (await hashParam(page, 'f')) === 'playfair-display.source-serif-4.ibm-plex-mono');
 
   // sliders: type-and-wait like a person would
   const size = type.locator('.slider', { hasText: 'Size' }).locator('input');
@@ -373,6 +405,12 @@ await page.keyboard.press('Escape');
   await sleep(150);
   check('type: Leading slider changes body line height', parseFloat(await pvStyle('.pv', 'lineHeight')) / 18 > 1.62);
   await page.screenshot({ path: `${OUT}/type-editorial.png` });
+
+  // links made before the full catalogue still resolve
+  const legacy = await ctx.newPage();
+  await legacy.goto(BASE + '/#f=jakarta.source-serif.plex-mono', { waitUntil: 'networkidle' });
+  check('type: legacy font ids still resolve', (await legacy.evaluate(() => new URLSearchParams(location.hash.slice(1)).get('f'))) === 'plus-jakarta-sans.source-serif-4.ibm-plex-mono');
+  await legacy.close();
 
   // share link round trip
   const hash = await page.evaluate(() => location.hash);

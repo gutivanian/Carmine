@@ -16,7 +16,7 @@ npm run build      # writes dist/
 npm run preview    # serves dist/ on http://localhost:3005
 ```
 
-`npm run check` runs `svelte-check` and `tsc`. `npm run icons` rebuilds `public/icons/` from the PNGs in `brand/`: favicon, touch and manifest icons from `Carmine_Icon.png`, and the top-bar wordmark (plus a dark-UI variant with pale text) from `Carmine_Icon_With_Text.png`.
+`npm run check` runs `svelte-check` and `tsc`. `npm run fonts` refreshes `shared/fonts.json` from the Google Fonts catalogue. `npm run icons` rebuilds `public/icons/` from the PNGs in `brand/`: favicon, touch and manifest icons from `Carmine_Icon.png`, and the top-bar wordmark (plus a dark-UI variant with pale text) from `Carmine_Icon_With_Text.png`.
 
 ## Deploying
 
@@ -40,7 +40,7 @@ The end-to-end suite drives every feature in Chromium — all thirteen templates
 | | |
 | --- | --- |
 | **Pigment desk** | The right-hand rail holds a paint chip per role, named by hue (“Deep Carmine”, “Pale Amber”) with its OKLCH values. Click a chip for the OKLCH editor: L / C / H sliders on live gradient tracks, a hex field, out-of-gamut warning and contrast against the background. Hovering a chip traces where it's used on the page. |
-| **Type** | Headings, body and code families from 38 Google Fonts (sans, serif, slab, display, mono), or one of 19 curated pairings. Body size, scale ratio (major second → perfect fifth), heading weight, heading tracking and body leading. Every template's sizes follow the scale; large display sizes are bounded so heroes keep their layout. Mix swaps the pairing too unless the type is locked. |
+| **Type** | Headings, body and code families from the whole Google Fonts catalogue — 1,200+ Latin families, searchable and filterable by sans, serif, slab, display, handwriting and mono, each name shown in its own face — or one of 19 curated pairings. Body size, scale ratio (major second → perfect fifth), heading weight, heading tracking and body leading. Every template's sizes follow the scale; large display sizes are bounded so heroes keep their layout. Mix swaps the pairing too unless the type is locked. |
 | **Sample site** | Dropdown of thirteen templates grouped as Marketing, Commerce, Content, Apps and Slides, BI & documents. |
 | **Chart colours** | An 8-colour categorical theme, a 7-step sequential and a 7-step diverging scale, mixed from your pigments per theme, so the deck, BI and report samples (and any chart you build) stay on-palette. Categorical slots stay in the lightness band, keep chroma ≥ 0.10, clear 3:1 on the card, and keep neighbours ΔE ≥ 8 under protan/deutan simulation and ≥ 15 for typical vision (OKLab ×100, Machado 2009). The desk shows the scales and the verdict. |
 | **Screen size** | Fit to window, or a real width — desktop 1440, laptop 1280, tablet 1024/768, phone 430/390/360. Wider frames are scaled down to fit and say so. |

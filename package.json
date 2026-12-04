@@ -9,6 +9,7 @@
     "build": "vite build",
     "check": "svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.json --noEmit",
     "icons": "node scripts/icons.mjs",
+    "fonts": "node scripts/fonts.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "preview": "vite preview --port 3005 --strictPort"
   },

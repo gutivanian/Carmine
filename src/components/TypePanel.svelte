@@ -4,9 +4,7 @@
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import {
     DEFAULT_TYPE,
-    FONT_CATEGORIES,
     fontById,
-    fontsFor,
     fontStack,
     headingWeight,
     LIMITS,
@@ -18,13 +16,13 @@
     type TypeInput,
   } from '../../shared/type.ts';
   import { studio } from '../lib/studio.svelte.ts';
+  import FontPicker from './FontPicker.svelte';
 
   const ROLES: [FontRole, string][] = [
     ['display', 'Headings'],
     ['body', 'Body'],
     ['mono', 'Code'],
   ];
-  const CATEGORY: Record<string, string> = { sans: 'Sans', serif: 'Serif', slab: 'Slab', display: 'Display', mono: 'Mono' };
 
   const t = $derived(studio.type);
   const ramp = $derived(scale(t));
@@ -80,17 +78,7 @@
   </label>
 
   {#each ROLES as [role, label] (role)}
-    {@const options = fontsFor(role)}
-    <label class="row">
-      <span>{label}</span>
-      <select value={t[role]} onchange={(e) => studio.setFont(role, e.currentTarget.value)}>
-        {#each FONT_CATEGORIES.filter((c) => options.some((o) => o.category === c)) as cat (cat)}
-          <optgroup label={CATEGORY[cat]}>
-            {#each options.filter((o) => o.category === cat) as font (font.id)}<option value={font.id}>{font.family}</option>{/each}
-          </optgroup>
-        {/each}
-      </select>
-    </label>
+    <FontPicker {role} {label} />
   {/each}
 
   <label class="row">

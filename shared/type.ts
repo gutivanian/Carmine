@@ -1,18 +1,23 @@
 // Type system: three families (headings, body, code) plus a modular scale, heading weight,
-// heading tracking and body leading. Fonts come from Google Fonts; every spec below was checked
-// against the css2 API, since one bad axis range makes the whole stylesheet request fail.
+// heading tracking and body leading. Families come from the Google Fonts catalogue in
+// fonts.json (rebuilt by `npm run fonts`): every Latin family that isn't an icon, symbol,
+// colour or brand font.
 
-export const FONT_CATEGORIES = ['sans', 'serif', 'slab', 'display', 'mono'] as const;
+import catalogue from './fonts.json' with { type: 'json' };
+
+export const FONT_CATEGORIES = ['sans', 'serif', 'slab', 'display', 'hand', 'mono'] as const;
 export type FontCategory = (typeof FONT_CATEGORIES)[number];
 
 export type Font = {
   id: string;
   family: string;
   category: FontCategory;
-  /** css2 axis spec after the family name, e.g. `wght@100..900`. */
-  spec: string;
+  /** css2 wght value: "100..900" for variable families, "400;700" for static ones. */
+  wght: string;
   /** Weights the family can actually render; headings snap to the nearest one. */
   weights: [min: number, max: number];
+  /** Position in the catalogue, most popular first. */
+  rank: number;
 };
 
 const FALLBACK: Record<FontCategory, string> = {
@@ -20,60 +25,48 @@ const FALLBACK: Record<FontCategory, string> = {
   serif: 'ui-serif, Georgia, serif',
   slab: 'ui-serif, Georgia, serif',
   display: 'ui-sans-serif, system-ui, sans-serif',
+  hand: 'cursive',
   mono: 'ui-monospace, monospace',
 };
 
-const f = (id: string, family: string, category: FontCategory, spec: string, weights: [number, number]): Font => ({
-  id,
-  family,
-  category,
-  spec,
-  weights,
+export const fontSlug = (family: string) => family.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+export const FONTS: Font[] = (catalogue as [string, string, string][]).map(([family, category, wght], rank) => {
+  const nums = wght.split(/\.\.|;/).map(Number);
+  return {
+    id: fontSlug(family),
+    family,
+    category: category as FontCategory,
+    wght,
+    weights: [Math.min(...nums), Math.max(...nums)],
+    rank,
+  };
 });
 
-export const FONTS: Font[] = [
-  f('geist', 'Geist', 'sans', 'wght@100..900', [100, 900]),
-  f('inter', 'Inter', 'sans', 'wght@100..900', [100, 900]),
-  f('plex-sans', 'IBM Plex Sans', 'sans', 'wght@100..700', [100, 700]),
-  f('dm-sans', 'DM Sans', 'sans', 'wght@100..1000', [100, 1000]),
-  f('manrope', 'Manrope', 'sans', 'wght@200..800', [200, 800]),
-  f('jakarta', 'Plus Jakarta Sans', 'sans', 'wght@200..800', [200, 800]),
-  f('work-sans', 'Work Sans', 'sans', 'wght@100..900', [100, 900]),
-  f('space-grotesk', 'Space Grotesk', 'sans', 'wght@300..700', [300, 700]),
-  f('outfit', 'Outfit', 'sans', 'wght@100..900', [100, 900]),
-  f('source-sans', 'Source Sans 3', 'sans', 'wght@200..900', [200, 900]),
-  f('figtree', 'Figtree', 'sans', 'wght@300..900', [300, 900]),
-  f('public-sans', 'Public Sans', 'sans', 'wght@100..900', [100, 900]),
-  f('sora', 'Sora', 'sans', 'wght@100..800', [100, 800]),
-  f('instrument-sans', 'Instrument Sans', 'sans', 'wght@400..700', [400, 700]),
-  f('bricolage', 'Bricolage Grotesque', 'sans', 'wght@200..800', [200, 800]),
-  f('archivo', 'Archivo', 'sans', 'wght@100..900', [100, 900]),
-  f('fraunces', 'Fraunces', 'serif', 'opsz,wght@9..144,100..900', [100, 900]),
-  f('playfair', 'Playfair Display', 'serif', 'wght@400..900', [400, 900]),
-  f('source-serif', 'Source Serif 4', 'serif', 'wght@200..900', [200, 900]),
-  f('newsreader', 'Newsreader', 'serif', 'wght@200..800', [200, 800]),
-  f('lora', 'Lora', 'serif', 'wght@400..700', [400, 700]),
-  f('crimson', 'Crimson Pro', 'serif', 'wght@200..900', [200, 900]),
-  f('garamond', 'EB Garamond', 'serif', 'wght@400..800', [400, 800]),
-  f('literata', 'Literata', 'serif', 'wght@200..900', [200, 900]),
-  f('instrument-serif', 'Instrument Serif', 'serif', 'wght@400', [400, 400]),
-  f('dm-serif', 'DM Serif Display', 'serif', 'wght@400', [400, 400]),
-  f('young-serif', 'Young Serif', 'serif', 'wght@400', [400, 400]),
-  f('roboto-slab', 'Roboto Slab', 'slab', 'wght@100..900', [100, 900]),
-  f('syne', 'Syne', 'display', 'wght@400..800', [400, 800]),
-  f('unbounded', 'Unbounded', 'display', 'wght@200..900', [200, 900]),
-  f('bebas', 'Bebas Neue', 'display', 'wght@400', [400, 400]),
-  f('geist-mono', 'Geist Mono', 'mono', 'wght@100..900', [100, 900]),
-  f('jetbrains', 'JetBrains Mono', 'mono', 'wght@100..800', [100, 800]),
-  f('plex-mono', 'IBM Plex Mono', 'mono', 'wght@100;200;300;400;500;600;700', [100, 700]),
-  f('space-mono', 'Space Mono', 'mono', 'wght@400;700', [400, 700]),
-  f('fira-code', 'Fira Code', 'mono', 'wght@300..700', [300, 700]),
-  f('dm-mono', 'DM Mono', 'mono', 'wght@300;400;500', [300, 500]),
-  f('source-code', 'Source Code Pro', 'mono', 'wght@200..900', [200, 900]),
-];
+/**
+ * Ids used before the full catalogue, kept so older share links and saved palettes still resolve.
+ * (The old `playfair` now names Google's newer Playfair family, the same design's successor.)
+ */
+const ALIASES: Record<string, string> = {
+  'plex-sans': 'ibm-plex-sans',
+  jakarta: 'plus-jakarta-sans',
+  'source-sans': 'source-sans-3',
+  bricolage: 'bricolage-grotesque',
+  'source-serif': 'source-serif-4',
+  crimson: 'crimson-pro',
+  garamond: 'eb-garamond',
+  'dm-serif': 'dm-serif-display',
+  bebas: 'bebas-neue',
+  jetbrains: 'jetbrains-mono',
+  'plex-mono': 'ibm-plex-mono',
+  'source-code': 'source-code-pro',
+};
 
 const BY_ID = new Map(FONTS.map((x) => [x.id, x]));
-export const fontById = (id: string): Font => BY_ID.get(id) ?? BY_ID.get('geist')!;
+const lookup = (id: string) => BY_ID.get(id) ?? BY_ID.get(ALIASES[id] ?? '');
+/** The catalogue id for an id or a legacy alias, or undefined when unknown. */
+export const resolveFontId = (id: string) => lookup(id)?.id;
+export const fontById = (id: string): Font => lookup(id) ?? BY_ID.get('geist')!;
 
 export const FONT_ROLES = ['display', 'body', 'mono'] as const;
 export type FontRole = (typeof FONT_ROLES)[number];
@@ -82,19 +75,31 @@ export type FontRole = (typeof FONT_ROLES)[number];
 export function fontsFor(role: FontRole): Font[] {
   if (role === 'mono') return FONTS.filter((x) => x.category === 'mono');
   if (role === 'body') return FONTS.filter((x) => x.category === 'sans' || x.category === 'serif' || x.category === 'slab');
+  // Headings can be anything but monospace — display and handwriting faces included.
   return FONTS.filter((x) => x.category !== 'mono');
 }
 
 export const fontStack = (font: Font) => `'${font.family}', ${FALLBACK[font.category]}`;
 
+const familyParam = (font: Font, wght = font.wght) => `family=${font.family.replaceAll(' ', '+')}:wght@${wght}`;
+
 export function fontHref(font: Font): string {
-  return `https://fonts.googleapis.com/css2?family=${font.family.replaceAll(' ', '+')}:${font.spec}&display=swap`;
+  return `https://fonts.googleapis.com/css2?${familyParam(font)}&display=swap`;
+}
+
+/** Just the glyphs of the family's own name at its regular weight: for previews in a picker. */
+export function fontNameHref(font: Font): string {
+  const [lo, hi] = font.weights;
+  const regular = font.wght.includes('..')
+    ? Math.min(hi, Math.max(lo, 400))
+    : font.wght.split(';').map(Number).reduce((a, b) => (Math.abs(b - 400) < Math.abs(a - 400) ? b : a));
+  return `https://fonts.googleapis.com/css2?${familyParam(font, String(regular))}&text=${encodeURIComponent(font.family)}&display=swap`;
 }
 
 /** One request for every family in use (for exports; the preview loads them one by one). */
 export function fontsHref(fonts: Font[]): string {
   const unique = [...new Map(fonts.map((x) => [x.id, x])).values()];
-  return `https://fonts.googleapis.com/css2?${unique.map((x) => `family=${x.family.replaceAll(' ', '+')}:${x.spec}`).join('&')}&display=swap`;
+  return `https://fonts.googleapis.com/css2?${unique.map((x) => familyParam(x)).join('&')}&display=swap`;
 }
 
 // ---------- the type input ----------
@@ -135,22 +140,22 @@ export type Pairing = { id: string; name: string; display: string; body: string;
 
 export const PAIRINGS: Pairing[] = [
   { id: 'carmine', name: 'Carmine', display: 'fraunces', body: 'geist', mono: 'geist-mono' },
-  { id: 'swiss', name: 'Swiss', display: 'inter', body: 'inter', mono: 'jetbrains', weight: 650, track: -5 },
-  { id: 'editorial', name: 'Editorial', display: 'playfair', body: 'source-serif', mono: 'plex-mono' },
-  { id: 'newsroom', name: 'Newsroom', display: 'newsreader', body: 'public-sans', mono: 'plex-mono', weight: 550 },
+  { id: 'swiss', name: 'Swiss', display: 'inter', body: 'inter', mono: 'jetbrains-mono', weight: 650, track: -5 },
+  { id: 'editorial', name: 'Editorial', display: 'playfair-display', body: 'source-serif-4', mono: 'ibm-plex-mono' },
+  { id: 'newsroom', name: 'Newsroom', display: 'newsreader', body: 'public-sans', mono: 'ibm-plex-mono', weight: 550 },
   { id: 'studio', name: 'Studio', display: 'space-grotesk', body: 'inter', mono: 'space-mono', weight: 550 },
-  { id: 'ledger', name: 'Ledger', display: 'manrope', body: 'manrope', mono: 'jetbrains', weight: 700 },
-  { id: 'friendly', name: 'Friendly', display: 'bricolage', body: 'figtree', mono: 'dm-mono', weight: 650 },
-  { id: 'literary', name: 'Literary', display: 'garamond', body: 'literata', mono: 'source-code', weight: 500, track: 10 },
-  { id: 'launch', name: 'Launch', display: 'jakarta', body: 'dm-sans', mono: 'fira-code', weight: 700 },
-  { id: 'poster', name: 'Poster', display: 'bebas', body: 'work-sans', mono: 'space-mono', weight: 400, track: 30 },
+  { id: 'ledger', name: 'Ledger', display: 'manrope', body: 'manrope', mono: 'jetbrains-mono', weight: 700 },
+  { id: 'friendly', name: 'Friendly', display: 'bricolage-grotesque', body: 'figtree', mono: 'dm-mono', weight: 650 },
+  { id: 'literary', name: 'Literary', display: 'eb-garamond', body: 'literata', mono: 'source-code-pro', weight: 500, track: 10 },
+  { id: 'launch', name: 'Launch', display: 'plus-jakarta-sans', body: 'dm-sans', mono: 'fira-code', weight: 700 },
+  { id: 'poster', name: 'Poster', display: 'bebas-neue', body: 'work-sans', mono: 'space-mono', weight: 400, track: 30 },
   { id: 'gallery', name: 'Gallery', display: 'instrument-serif', body: 'instrument-sans', mono: 'geist-mono', weight: 400, track: 10 },
-  { id: 'block', name: 'Block', display: 'unbounded', body: 'archivo', mono: 'jetbrains', weight: 600, track: -10 },
-  { id: 'classic', name: 'Classic', display: 'lora', body: 'source-sans', mono: 'source-code' },
-  { id: 'engineer', name: 'Engineer', display: 'plex-sans', body: 'plex-sans', mono: 'plex-mono' },
-  { id: 'showcase', name: 'Showcase', display: 'dm-serif', body: 'dm-sans', mono: 'dm-mono', weight: 400, track: 10 },
+  { id: 'block', name: 'Block', display: 'unbounded', body: 'archivo', mono: 'jetbrains-mono', weight: 600, track: -10 },
+  { id: 'classic', name: 'Classic', display: 'lora', body: 'source-sans-3', mono: 'source-code-pro' },
+  { id: 'engineer', name: 'Engineer', display: 'ibm-plex-sans', body: 'ibm-plex-sans', mono: 'ibm-plex-mono' },
+  { id: 'showcase', name: 'Showcase', display: 'dm-serif-display', body: 'dm-sans', mono: 'dm-mono', weight: 400, track: 10 },
   { id: 'orbit', name: 'Orbit', display: 'sora', body: 'outfit', mono: 'fira-code' },
-  { id: 'press', name: 'Press', display: 'roboto-slab', body: 'work-sans', mono: 'source-code', weight: 650 },
+  { id: 'press', name: 'Press', display: 'roboto-slab', body: 'work-sans', mono: 'source-code-pro', weight: 650 },
   { id: 'avant', name: 'Avant', display: 'syne', body: 'manrope', mono: 'space-mono', weight: 700, track: 0 },
   { id: 'bookshop', name: 'Bookshop', display: 'young-serif', body: 'figtree', mono: 'dm-mono', weight: 400, track: 10 },
 ];
@@ -180,7 +185,7 @@ const clampTo = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi,
 export function sanitizeType(v: unknown): TypeInput | null {
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
-  const fam = (k: FontRole) => (typeof o[k] === 'string' && BY_ID.has(o[k] as string) ? (o[k] as string) : DEFAULT_TYPE[k]);
+  const fam = (k: FontRole) => (typeof o[k] === 'string' && resolveFontId(o[k] as string)) || DEFAULT_TYPE[k];
   const num = (k: keyof typeof LIMITS, fallback: number) =>
     typeof o[k] === 'number' && Number.isFinite(o[k]) ? clampTo(o[k] as number, LIMITS[k]) : fallback;
   const ratio = RATIOS.find((r) => r.value === o.ratio)?.value ?? DEFAULT_TYPE.ratio;
