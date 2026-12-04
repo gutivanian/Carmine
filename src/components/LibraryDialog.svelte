@@ -3,6 +3,10 @@
   import { colorName } from '../../shared/color.ts';
   import { pairFromFive, resolveRoles } from '../../shared/palette.ts';
   import { PRESETS } from '../../shared/presets.ts';
+  import { shadowCss } from '../../shared/shape.ts';
+  import { STYLES, type Style } from '../../shared/styles.ts';
+  import { fontById, fontStack } from '../../shared/type.ts';
+  import { ensureFontSample, sampleFamily } from '../lib/fonts.ts';
   import { studio, type SavedPalette } from '../lib/studio.svelte.ts';
   import { toasts } from '../lib/toast.svelte.ts';
   import Segmented from './Segmented.svelte';
@@ -11,7 +15,16 @@
   let { open = $bindable(false) }: { open: boolean } = $props();
 
   let dialog: HTMLDialogElement;
-  let tab = $state<'collection' | 'saved'>('collection');
+  let tab = $state<'styles' | 'collection' | 'saved'>('collection');
+
+  $effect(() => {
+    if (open && tab === 'styles') for (const st of STYLES) ensureFontSample(fontById(st.pairing.display));
+  });
+
+  function pickStyle(st: Style) {
+    studio.applyStyle(st);
+    open = false;
+  }
   let name = $state('');
 
   const ORDER = ['background', 'text', 'primary', 'secondary', 'accent'] as const;
@@ -69,13 +82,43 @@
         onchange={(v) => (tab = v)}
         options={[
           { value: 'collection', label: 'Collection' },
+          { value: 'styles', label: 'Styles' },
           { value: 'saved', label: `Your palettes${studio.saved.length ? ` · ${studio.saved.length}` : ''}` },
         ]}
       />
     </div>
 
     <div class="body">
-      {#if tab === 'collection'}
+      {#if tab === 'styles'}
+        <ul class="grid">
+          {#each STYLES as st (st.id)}
+            {@const set = pairFromFive(st.roles)[studio.scheme]}
+            {@const display = fontById(st.pairing.display)}
+            <li>
+              <button type="button" class="card" onclick={() => pickStyle(st)}>
+                <span
+                  class="sheet-art style-art"
+                  style:background={set.background}
+                  style:border-radius="{Math.min(st.shape.radius, 18)}px"
+                  style:box-shadow={shadowCss(st.shape.shadow)}
+                  style:outline="{st.shape.border}px solid color-mix(in oklch, {set.text} 22%, transparent)"
+                  style:--c-fg={set.text}
+                  style:--c-primary={set.primary}
+                  aria-hidden="true"
+                >
+                  <span class="title" style:color={set.text} style:font-family="'{sampleFamily(display)}', {fontStack(display)}">Aa</span>
+                  <span class="style-btn" style:background={set.primary} style:border-radius={st.shape.pill ? '999px' : `${Math.round((8 * st.shape.radius) / 14)}px`}></span>
+                  <span class="drops">
+                    {#each ['secondary', 'accent'] as const as k (k)}<span style:background={set[k]}></span>{/each}
+                  </span>
+                </span>
+                <span class="name">{st.name}</span>
+                <span class="meta">{display.family} · {fontById(st.pairing.body).family}</span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {:else if tab === 'collection'}
         <ul class="grid">
           {#each PRESETS as p (p.id)}
             {@const set = pairFromFive(p.roles)[studio.scheme]}
@@ -242,6 +285,29 @@
   .name {
     font-size: var(--text-sm);
     font-weight: 600;
+  }
+  .style-art {
+    outline-offset: -1px;
+  }
+  .style-art .title {
+    /* the "Aa" subset is the family's regular cut; don't fake a bold */
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .style-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 15px;
+    width: 46px;
+    height: 20px;
+  }
+  .meta {
+    margin-top: -6px;
+    overflow: hidden;
+    font-size: var(--text-2xs);
+    color: var(--ui-muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
   .saved {
     position: relative;

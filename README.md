@@ -52,7 +52,7 @@ The end-to-end suite drives every feature in Chromium — all thirteen templates
 | **Vision** | Simulates protanopia, deuteranopia, tritanopia and greyscale across the whole preview. |
 | **Legibility** | Every text and UI pair with its WCAG ratio and APCA Lc, problems first, with *Fix* for your own text colour. |
 | **Balance** | Samples what's on screen and shows the split between neutrals, primary, secondary, accent and status — with a nudge when colour takes over. |
-| **Library** | 16 curated palettes plus *Your palettes*, saved in this browser. |
+| **Library** | 16 curated palettes, 12 *Styles* — whole looks that set the palette, a type pairing and a shape preset in one undoable step — plus *Your palettes*, saved in this browser with their type and shape. |
 | **Prompt / Export** | *Prompt* copies a Markdown brief for your AI tool (pigment table, tokens, typography with the font link and scale, where each token goes, chart colours, constraints, verified contrast). *Export* adds CSS, Tailwind v4, shadcn/ui and design-token JSON — chart colours included as `--c-cat-*`, `--c-seq-*`, `--c-div-*`, type as `--font-*` and `--text-xs…4xl`, shape as `--radius-*`, `--space-*`, `--control-height`, `--border-width` and `--shadow-card`. |
 | **Share** | The URL hash holds everything: `#t=product&v=split&set=trio&l=<30 hex>&d=<30 hex>&h=analogous&n=6`, plus `f=<display>.<body>.<mono>` and `ty=<size>.<ratio×1000>.<weight>.<leading×100>.<tracking>` when the type isn't the default, and `sh=<radius>.<pill>.<density×100>.<shadow>.<border>` for the shape. |
 

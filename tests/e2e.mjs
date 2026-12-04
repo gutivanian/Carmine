@@ -314,6 +314,24 @@ const lBefore = await hashParam(page, 'l');
 await page.locator('dialog[aria-labelledby=library-title] .card').nth(5).click();
 await sleep(150);
 check('picking a preset applies it and closes', (await hashParam(page, 'l')) !== lBefore && !(await page.locator('dialog[aria-labelledby=library-title]').isVisible()));
+// styles: palette + type + shape in one click
+{
+  const lib = page.locator('dialog[aria-labelledby=library-title]');
+  await page.locator('.desk button', { hasText: 'Library' }).click();
+  await lib.locator('[role=radio]', { hasText: 'Styles' }).click();
+  const before = await page.evaluate(() => location.hash);
+  check('styles: 12 whole looks', (await lib.locator('.card').count()) === 12);
+  await page.waitForFunction(() => document.querySelectorAll('style[data-font-name^="cm-aa-"]').length >= 6, null, { timeout: 10000 }).catch(() => {});
+  check('styles: cards draw "Aa" in their heading font', (await page.locator('style[data-font-name^="cm-aa-"]').count()) >= 6);
+  await page.screenshot({ path: `${OUT}/library-styles.png` });
+  await lib.locator('.card', { hasText: 'Brutalist' }).click();
+  await sleep(200);
+  check('styles: applying sets palette, type and shape', (await hashParam(page, 'sh')) === '0.0.105.hard.2' && (await hashParam(page, 'f'))?.startsWith('unbounded.archivo.') && (await hashParam(page, 'l'))?.includes('ff4f00'));
+  check('styles: closes the library', !(await lib.isVisible()));
+  await page.mouse.click(500, 500);
+  await page.keyboard.press('Control+z');
+  check('styles: one undo reverts the whole look', (await page.evaluate(() => location.hash)) === before);
+}
 await page.locator('.desk button', { hasText: 'Library' }).click();
 await page.locator('dialog[aria-labelledby=library-title] [role=radio]', { hasText: 'Your palettes' }).click();
 const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('carmine:saved') ?? '[]'));

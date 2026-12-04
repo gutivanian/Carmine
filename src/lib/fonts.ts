@@ -19,21 +19,33 @@ const named = new Set<string>();
 
 /** Family name a picker row uses to show a font's name in that font. */
 export const nameFamily = (font: Font) => `cm-name-${font.id}`;
+/** Family name a style card uses for its "Aa". */
+export const sampleFamily = (font: Font) => `cm-aa-${font.id}`;
 
 /**
- * Loads only the glyphs of a family's own name, under a private family name so the subset
+ * Loads only the glyphs of some text in a family, under a private family name so the subset
  * never stands in for the full font on the preview page.
  */
-export async function ensureFontName(font: Font) {
-  if (named.has(font.id) || loaded.has(font.id) || typeof document === 'undefined') return;
-  named.add(font.id);
+async function ensureFontText(font: Font, text: string, alias: string) {
+  if (named.has(alias) || typeof document === 'undefined') return;
+  named.add(alias);
   try {
-    const css = await (await fetch(fontNameHref(font))).text();
+    const css = await (await fetch(fontNameHref(font, text))).text();
     const style = document.createElement('style');
-    style.dataset.fontName = font.id;
-    style.textContent = css.replace(/font-family:\s*'[^']*'/g, `font-family: '${nameFamily(font)}'`);
+    style.dataset.fontName = alias;
+    style.textContent = css.replace(/font-family:\s*'[^']*'/g, `font-family: '${alias}'`);
     document.head.append(style);
   } catch {
-    named.delete(font.id); // offline or blocked: the row keeps its fallback face
+    named.delete(alias); // offline or blocked: the text keeps its fallback face
   }
+}
+
+/** The family's own name, for picker rows. */
+export function ensureFontName(font: Font) {
+  if (!loaded.has(font.id)) ensureFontText(font, font.family, nameFamily(font));
+}
+
+/** "Aa", for style cards. */
+export function ensureFontSample(font: Font) {
+  ensureFontText(font, 'Aa', sampleFamily(font));
 }

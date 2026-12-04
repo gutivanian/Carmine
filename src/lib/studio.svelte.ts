@@ -31,6 +31,7 @@ import {
 } from '../../shared/palette.ts';
 import type { DataPalette } from '../../shared/dataviz.ts';
 import { PRESETS, type Preset } from '../../shared/presets.ts';
+import type { Style } from '../../shared/styles.ts';
 import {
   applyPairing,
   DEFAULT_TYPE,
@@ -446,6 +447,20 @@ class Studio {
         this.flags = { ...this.flags, single: false, secondary: true, accent: true };
       }
       this.darkPinned = {};
+    });
+  }
+
+  /** A whole look: palette, type pairing and shape in one undoable step. */
+  applyStyle(s: Style) {
+    this.commit(() => {
+      const pair = pairFromFive(s.roles);
+      this.light = pair.light;
+      this.dark = pair.dark;
+      this.flags = { ...this.flags, single: false, secondary: true, accent: true };
+      this.status = { ...DEFAULT_STATUS };
+      this.darkPinned = {};
+      this.type = applyPairing({ ...DEFAULT_TYPE }, s.pairing);
+      this.shape = { ...s.shape };
     });
   }
 

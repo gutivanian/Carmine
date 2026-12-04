@@ -88,12 +88,12 @@ export function fontHref(font: Font): string {
 }
 
 /** Just the glyphs of the family's own name at its regular weight: for previews in a picker. */
-export function fontNameHref(font: Font): string {
+export function fontNameHref(font: Font, text = font.family): string {
   const [lo, hi] = font.weights;
   const regular = font.wght.includes('..')
     ? Math.min(hi, Math.max(lo, 400))
     : font.wght.split(';').map(Number).reduce((a, b) => (Math.abs(b - 400) < Math.abs(a - 400) ? b : a));
-  return `https://fonts.googleapis.com/css2?${familyParam(font, String(regular))}&text=${encodeURIComponent(font.family)}&display=swap`;
+  return `https://fonts.googleapis.com/css2?${familyParam(font, String(regular))}&text=${encodeURIComponent(text)}&display=swap`;
 }
 
 /** One request for every family in use (for exports; the preview loads them one by one). */
