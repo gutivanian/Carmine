@@ -31,7 +31,8 @@ async function loadFont(f: Font, weight: number, text: string): Promise<ArrayBuf
   return null;
 }
 
-export default async function handler(req: Request): Promise<Response> {
+/** Node runtime: the edge build of @vercel/og can't load its WebAssembly in a non-Next function. */
+export async function GET(req: Request): Promise<Response> {
   const card = cardFor(new URL(req.url).searchParams);
   const [display, body] = await Promise.all([
     loadFont(card.display, card.weight, card.text.display),
