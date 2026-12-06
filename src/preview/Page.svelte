@@ -187,35 +187,62 @@
     background: var(--c-primary-solid);
     color: var(--c-primary-fg);
   }
-  :where(.pv) :global(.pbtn.primary:hover) {
+  :where(.pv) :global(.pbtn.primary:hover),
+  :where(.pv) :global(.pbtn.primary.is-hover) {
     background: var(--c-primary-hover);
+  }
+  :where(.pv) :global(.pbtn.primary:active),
+  :where(.pv) :global(.pbtn.primary.is-pressed) {
+    background: var(--c-primary-pressed);
   }
   :where(.pv) :global(.pbtn.secondary) {
     background: var(--c-secondary-solid);
     color: var(--c-secondary-fg);
   }
-  :where(.pv) :global(.pbtn.secondary:hover) {
+  :where(.pv) :global(.pbtn.secondary:hover),
+  :where(.pv) :global(.pbtn.secondary.is-hover) {
     background: var(--c-secondary-hover);
+  }
+  :where(.pv) :global(.pbtn.secondary:active),
+  :where(.pv) :global(.pbtn.secondary.is-pressed) {
+    background: var(--c-secondary-pressed);
   }
   :where(.pv) :global(.pbtn.accent) {
     background: var(--c-accent-solid);
     color: var(--c-accent-fg);
   }
-  :where(.pv) :global(.pbtn.accent:hover) {
+  :where(.pv) :global(.pbtn.accent:hover),
+  :where(.pv) :global(.pbtn.accent.is-hover) {
     background: var(--c-accent-hover);
+  }
+  :where(.pv) :global(.pbtn.accent:active),
+  :where(.pv) :global(.pbtn.accent.is-pressed) {
+    background: var(--c-accent-pressed);
   }
   :where(.pv) :global(.pbtn.ghost) {
     background: transparent;
     border-color: var(--c-border-strong);
     color: var(--c-fg);
   }
-  :where(.pv) :global(.pbtn.ghost:hover) {
-    background: var(--c-surface);
+  :where(.pv) :global(.pbtn.ghost:hover),
+  :where(.pv) :global(.pbtn.ghost.is-hover) {
+    background: var(--c-hover);
+  }
+  :where(.pv) :global(.pbtn.ghost:active),
+  :where(.pv) :global(.pbtn.ghost.is-pressed) {
+    background: var(--c-pressed);
+  }
+  :where(.pv) :global(.pbtn.is-pressed) {
+    transform: translateY(1px);
+  }
+  :where(.pv) :global(.is-focus) {
+    outline: 2px solid var(--c-ring);
+    outline-offset: 2px;
   }
   :where(.pv) :global(.pbtn:disabled) {
-    background: var(--c-surface);
-    color: var(--c-muted);
-    border-color: var(--c-border);
+    background: var(--c-disabled);
+    color: var(--c-disabled-fg);
+    border-color: transparent;
     cursor: not-allowed;
     transform: none;
   }
@@ -294,13 +321,48 @@
   :where(.pv) :global(.input:hover) {
     border-color: var(--c-fg);
   }
-  :where(.pv) :global(.input:focus) {
+  :where(.pv) :global(.input:focus),
+  :where(.pv) :global(.input.is-focus) {
     outline: 2px solid var(--c-ring);
     outline-offset: 0;
     border-color: var(--c-ring);
   }
   :where(.pv) :global(.input[aria-invalid='true']) {
-    border-color: var(--c-error);
+    border-color: var(--c-error-border);
+  }
+  :where(.pv) :global(.input:disabled) {
+    background: var(--c-disabled);
+    color: var(--c-disabled-fg);
+    border-color: transparent;
+    cursor: not-allowed;
+  }
+
+  /* list items: menus, nav, selectable rows */
+  :where(.pv) :global(.item) {
+    display: flex;
+    align-items: center;
+    gap: calc(10px * var(--pv-d));
+    padding: calc(8px * var(--pv-d)) calc(10px * var(--pv-d));
+    border-radius: calc(6px * var(--pv-rk) + var(--pv-pill));
+    color: var(--c-fg);
+    transition: background-color var(--dur-short) var(--ease-out);
+  }
+  :where(.pv) :global(.item:hover),
+  :where(.pv) :global(.item.is-hover) {
+    background: var(--c-hover);
+  }
+  :where(.pv) :global(.item.is-pressed) {
+    background: var(--c-pressed);
+  }
+  :where(.pv) :global(.item[aria-selected='true']),
+  :where(.pv) :global(.item[aria-current]) {
+    background: var(--c-selected);
+    color: var(--c-selected-fg);
+    font-weight: 600;
+  }
+  :where(.pv) :global(.item[aria-disabled='true']) {
+    background: none;
+    color: var(--c-disabled-fg);
   }
   :where(.pv) :global(input[type='checkbox']),
   :where(.pv) :global(input[type='radio']) {

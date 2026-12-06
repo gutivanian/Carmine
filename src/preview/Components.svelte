@@ -24,6 +24,9 @@
     { kind: 'error', icon: XCircle, title: 'Payment failed', body: 'The bank declined the charge. Try another card.' },
     { kind: 'info', icon: Info, title: 'New: recurring invoices', body: 'Send the same invoice every month, automatically.' },
   ] as const;
+
+  const VARIANTS = ['primary', 'secondary', 'accent', 'ghost'] as const;
+  const STATES = ['Rest', 'Hover', 'Pressed', 'Focus', 'Disabled'] as const;
 </script>
 
 <div class="site">
@@ -70,6 +73,53 @@
           <button type="button" class="pbtn primary sm">Small</button>
           <button type="button" class="pbtn primary" disabled>Disabled</button>
           <button type="button" class="pbtn ghost sm">Learn more<ArrowRight size={14} strokeWidth={2} /></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="cs-states">
+    <h2 id="cs-states" class="label">States</h2>
+    <div class="card states" role="table" aria-label="Button states">
+      <div class="st-row st-head" role="row">
+        <span role="columnheader"></span>
+        {#each STATES as st (st)}<span role="columnheader" class="small muted">{st}</span>{/each}
+      </div>
+      {#each VARIANTS as v (v)}
+        <div class="st-row" role="row">
+          <span role="rowheader" class="small muted">{v[0].toUpperCase() + v.slice(1)}</span>
+          {#each STATES as st (st)}
+            <span role="cell">
+              <button
+                type="button"
+                tabindex="-1"
+                class="pbtn sm {v}"
+                class:is-hover={st === 'Hover'}
+                class:is-pressed={st === 'Pressed'}
+                class:is-focus={st === 'Focus'}
+                disabled={st === 'Disabled'}>Save</button
+              >
+            </span>
+          {/each}
+        </div>
+      {/each}
+    </div>
+    <div class="grid">
+      <div class="card stack">
+        <p class="small muted">Fields</p>
+        <input class="input" tabindex="-1" value="Rest" aria-label="Rest" />
+        <input class="input is-focus" tabindex="-1" value="Focus" aria-label="Focus" />
+        <input class="input" tabindex="-1" value="Invalid" aria-label="Invalid" aria-invalid="true" />
+        <input class="input" tabindex="-1" value="Disabled" aria-label="Disabled" disabled />
+      </div>
+      <div class="card stack">
+        <p class="small muted">Items</p>
+        <div class="items" role="listbox" aria-label="Item states">
+          <div class="item" role="option" aria-selected="false">Rest</div>
+          <div class="item is-hover" role="option" aria-selected="false">Hover</div>
+          <div class="item is-pressed" role="option" aria-selected="false">Pressed</div>
+          <div class="item" role="option" aria-selected="true">Selected</div>
+          <div class="item" role="option" aria-selected="false" aria-disabled="true">Disabled</div>
         </div>
       </div>
     </div>
@@ -251,6 +301,26 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--c-muted);
+  }
+  .states {
+    display: grid;
+    gap: calc(10px * var(--pv-d));
+    margin-bottom: calc(16px * var(--pv-d));
+    overflow-x: auto;
+  }
+  .st-row {
+    display: grid;
+    grid-template-columns: 88px repeat(5, minmax(84px, 1fr));
+    align-items: center;
+    gap: calc(10px * var(--pv-d));
+  }
+  .st-head {
+    padding-bottom: calc(4px * var(--pv-d));
+    border-bottom: 1px solid var(--c-border);
+  }
+  .items {
+    display: grid;
+    gap: 2px;
   }
   .grid {
     display: grid;

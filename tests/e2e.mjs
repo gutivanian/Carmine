@@ -64,6 +64,25 @@ for (const t of templates) {
   await page.screenshot({ path: `${OUT}/tpl-${t}.png` });
 }
 check('template in hash', (await hashParam(page, 't')) === templates.at(-1));
+
+// interaction states on the component sheet
+{
+  const bgOf = (sel) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+  const tok = (k) => page.locator('.pv').evaluate((e, k) => getComputedStyle(e).getPropertyValue(`--c-${k}`).trim(), k);
+  const st = '.pv .states .st-row:not(.st-head)';
+  check('states: 4 variants × 5 states', (await page.locator(`${st} .pbtn`).count()) === 20);
+  await sleep(300); // let colour transitions settle
+  const rest = await bgOf(`${st} .pbtn.primary:not(.is-hover):not(.is-pressed):not(.is-focus):not(:disabled)`);
+  const hover = await bgOf(`${st} .pbtn.primary.is-hover`);
+  const pressed = await bgOf(`${st} .pbtn.primary.is-pressed`);
+  check('states: rest, hover and pressed differ', new Set([rest, hover, pressed]).size === 3, [rest, hover, pressed].join(' | '));
+  check('states: focus shows the ring', (await page.locator(`${st} .pbtn.is-focus`).first().evaluate((e) => getComputedStyle(e).outlineStyle)) === 'solid');
+  check('states: disabled uses the disabled tokens', (await bgOf(`${st} .pbtn:disabled`)) === (await page.locator('.pv .input:disabled').first().evaluate((e) => getComputedStyle(e).backgroundColor)));
+  check('states: selected item is tinted', (await bgOf('.pv .item[aria-selected=true]')) !== (await bgOf('.pv .item:not(.is-hover):not(.is-pressed)')));
+  for (const k of ['hover', 'pressed', 'selected', 'selected-fg', 'disabled', 'disabled-fg', 'primary-pressed', 'error-border']) {
+    if (!(await tok(k))) check(`states: --c-${k} is set`, false);
+  }
+}
 await page.selectOption('label[title="Sample site"] select', 'product');
 
 // ---------- devices ----------
@@ -273,7 +292,7 @@ await fixBtn.click();
 await sleep(150);
 check('Fix restores legibility', (await page.locator('.desk button.fix').count()) === 0);
 await page.locator('.desk button.more').click();
-check('show all pairs lists 12', (await page.locator('section[aria-labelledby=h-legibility] ul li').count()) === 12);
+check('show all pairs lists 14', (await page.locator('section[aria-labelledby=h-legibility] ul li').count()) === 14);
 
 // ---------- chart colours ----------
 const dataPanel = await page.evaluate(() => ({
@@ -747,8 +766,8 @@ await page.locator('header.top button', { hasText: 'Export' }).click();
 const dlg = page.locator('dialog[aria-labelledby=export-title]');
 check('export opens', await dlg.isVisible());
 for (const [label, needles] of [
-  ['AI prompt', ['# Design system', '## Typography', '## Charts', 'Categorical (series 1 → 8)']],
-  ['CSS', [':root {', '--font-display:', '--text-4xl:', '--radius-lg:', '--space-4:', '--c-cat-1:', '--c-seq-7:', '--c-div-7:']],
+  ['AI prompt', ['# Design system', '## Typography', '## Charts', 'Categorical (series 1 → 8)', '--c-selected-fg', 'focus-visible']],
+  ['CSS', [':root {', '--font-display:', '--text-4xl:', '--radius-lg:', '--space-4:', '--c-cat-1:', '--c-seq-7:', '--c-div-7:', '--c-primary-pressed:', '--c-disabled-fg:', '--duration-base:']],
   ['Tailwind', ['@theme inline', '--color-cat-8: var(--c-cat-8)', '--font-display:', '--text-2xl:']],
   ['shadcn', ['--primary-foreground', '--chart-5:']],
   ['JSON', ['"$type": "color"', '"categorical"', '"fontFamily"']],

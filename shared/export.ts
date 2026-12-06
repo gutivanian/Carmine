@@ -469,15 +469,19 @@ ${motionSection(m)}
 | --- | --- |
 | Page canvas | \`--c-bg\` |
 | Cards, panels, table headers | \`--c-surface\` |
-| Menus, popovers, hovered rows | \`--c-raised\` |
+| Menus, popovers | \`--c-raised\` |
 | Body text and headings | \`--c-fg\` |
 | Captions, metadata, placeholders | \`--c-muted\` |
 | Dividers, card outlines | \`--c-border\` |
 | Input and checkbox outlines | \`--c-border-strong\` |
 | Focus outline (2px, offset 2px) | \`--c-ring\` |
-| Main button | \`--c-primary-solid\`, label \`--c-primary-fg\`, hover \`--c-primary-hover\` |
+| Main button | \`--c-primary-solid\`, label \`--c-primary-fg\`, hover \`--c-primary-hover\`, pressed \`--c-primary-pressed\` |
 | Links, inline emphasis | \`--c-primary-text\` |
-| Secondary button, tags | \`--c-secondary-solid\` + \`--c-secondary-fg\` |
+| Secondary button, tags | \`--c-secondary-solid\` + \`--c-secondary-fg\`; hover / pressed \`--c-secondary-hover\` / \`--c-secondary-pressed\` |
+| Ghost buttons, rows, menu items | hover \`--c-hover\`, pressed \`--c-pressed\` |
+| Selected row, current nav item, chosen option | \`--c-selected\` with \`--c-selected-fg\` |
+| Disabled controls | \`--c-disabled\` with \`--c-disabled-fg\`, no border, \`cursor: not-allowed\` |
+| Invalid input outline | \`--c-error-border\`, message in \`--c-error\` |
 | Highlights, badges | \`--c-accent-solid\` + \`--c-accent-fg\`; as text \`--c-accent-text\` |
 | Charts | \`--c-cat-1…8\` for series, \`--c-seq-1…7\` for magnitude, \`--c-div-1…7\` around a baseline |
 | Status text and icons | \`--c-success\` / \`--c-warning\` / \`--c-error\` / \`--c-info\` on the matching \`-soft\` background |
@@ -489,6 +493,7 @@ ${motionSection(m)}
 3. One primary button per view; everything else is secondary or a plain link.
 4. Respect \`prefers-color-scheme\` until the user picks a theme, then store their choice.
 5. Only pair foregrounds and backgrounds the way the contrast table does — those are the verified ones.
+6. Every interactive element has all of its states: rest, hover, pressed, focus-visible (2px \`--c-ring\` outline, offset 2px), disabled; inputs also invalid. Hover and pressed never change size or layout.
 
 ## Charts
 

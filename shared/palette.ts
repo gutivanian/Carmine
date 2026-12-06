@@ -174,10 +174,11 @@ export function resolveRoles(input: PaletteInput, scheme: Scheme): Roles {
 
 export const TOKEN_KEYS = [
   'bg', 'surface', 'raised', 'fg', 'muted', 'border', 'border-strong', 'ring',
-  'primary', 'primary-solid', 'primary-fg', 'primary-hover', 'primary-text',
-  'secondary', 'secondary-solid', 'secondary-fg', 'secondary-hover', 'secondary-text',
-  'accent', 'accent-solid', 'accent-fg', 'accent-hover', 'accent-text',
-  'success', 'success-soft', 'warning', 'warning-soft', 'error', 'error-soft', 'info', 'info-soft',
+  'hover', 'pressed', 'selected', 'selected-fg', 'disabled', 'disabled-fg',
+  'primary', 'primary-solid', 'primary-fg', 'primary-hover', 'primary-pressed', 'primary-text',
+  'secondary', 'secondary-solid', 'secondary-fg', 'secondary-hover', 'secondary-pressed', 'secondary-text',
+  'accent', 'accent-solid', 'accent-fg', 'accent-hover', 'accent-pressed', 'accent-text',
+  'success', 'success-soft', 'warning', 'warning-soft', 'error', 'error-soft', 'error-border', 'info', 'info-soft',
 ] as const;
 export type TokenKey = (typeof TOKEN_KEYS)[number];
 export type Tokens = Record<TokenKey, Oklch>;
@@ -199,8 +200,10 @@ function brandTokens(hex: string, bg: Oklch) {
   const useLight = Math.abs(onLight.l - raw.l) <= Math.abs(onDark.l - raw.l) + 0.02;
   const solid = useLight ? onLight : onDark;
   const fg = useLight ? lightInk : darkInk;
+  // Hover and pressed move away from the label colour, so the label only gets more legible.
   const hover = toGamut({ ...solid, l: solid.l + (useLight ? -0.06 : 0.06) });
-  return { raw, solid, fg, hover, text: ensureContrast(raw, bg, TEXT) };
+  const pressed = toGamut({ ...solid, l: solid.l + (useLight ? -0.11 : 0.11) });
+  return { raw, solid, fg, hover, pressed, text: ensureContrast(raw, bg, TEXT) };
 }
 
 export function buildTokens(roles: Roles, scheme: Scheme): Tokens {
@@ -230,6 +233,9 @@ export function buildTokens(roles: Roles, scheme: Scheme): Tokens {
   const [error, errorSoft] = status(roles.error);
   const [info, infoSoft] = status(roles.info);
 
+  // Interaction states for neutral things (ghost buttons, rows, menu items) and selections.
+  const selected = mix(bg, p.raw, bg.l < 0.5 ? 0.22 : 0.13);
+
   const tokens: Tokens = {
     bg,
     surface,
@@ -239,20 +245,30 @@ export function buildTokens(roles: Roles, scheme: Scheme): Tokens {
     border: mix(bg, fg, 0.13),
     'border-strong': ensureContrast(mix(bg, fg, 0.3), bg, UI),
     ring: ensureContrast(p.raw, bg, UI),
+    hover: mix(bg, fg, 0.06),
+    pressed: mix(bg, fg, 0.11),
+    selected,
+    'selected-fg': ensureContrast(p.text, selected, TEXT),
+    // Disabled is exempt from contrast minimums (WCAG 1.4.3) and should read as unavailable.
+    disabled: mix(bg, fg, 0.07),
+    'disabled-fg': mix(fg, bg, 0.58),
     primary: p.raw,
     'primary-solid': p.solid,
     'primary-fg': p.fg,
     'primary-hover': p.hover,
+    'primary-pressed': p.pressed,
     'primary-text': p.text,
     secondary: s.raw,
     'secondary-solid': s.solid,
     'secondary-fg': s.fg,
     'secondary-hover': s.hover,
+    'secondary-pressed': s.pressed,
     'secondary-text': s.text,
     accent: a.raw,
     'accent-solid': a.solid,
     'accent-fg': a.fg,
     'accent-hover': a.hover,
+    'accent-pressed': a.pressed,
     'accent-text': a.text,
     success,
     'success-soft': successSoft,
@@ -260,6 +276,7 @@ export function buildTokens(roles: Roles, scheme: Scheme): Tokens {
     'warning-soft': warningSoft,
     error,
     'error-soft': errorSoft,
+    'error-border': ensureContrast(error, bg, UI),
     info,
     'info-soft': infoSoft,
   };
@@ -292,7 +309,9 @@ export const CHECKS: CheckDef[] = [
   { label: 'Primary link', fg: 'primary-text', bg: 'bg', min: 4.5, minLc: 60 },
   { label: 'Accent text', fg: 'accent-text', bg: 'bg', min: 4.5, minLc: 60 },
   { label: 'Error message', fg: 'error', bg: 'error-soft', min: 4.5, minLc: 60 },
+  { label: 'Selected item', fg: 'selected-fg', bg: 'selected', min: 4.5, minLc: 60 },
   { label: 'Input border', fg: 'border-strong', bg: 'bg', min: 3, minLc: 30 },
+  { label: 'Invalid input border', fg: 'error-border', bg: 'bg', min: 3, minLc: 30 },
   { label: 'Focus ring', fg: 'ring', bg: 'bg', min: 3, minLc: 30 },
 ];
 
