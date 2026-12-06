@@ -14,6 +14,8 @@ import {
   scale,
   type TypeInput,
 } from './type.ts';
+import { styleOf } from './styles.ts';
+import { checkType } from './typecheck.ts';
 import { DEFAULT_SHAPE, shapePresetOf, shapeTokens, type ShapeInput } from './shape.ts';
 
 export const FORMATS = ['prompt', 'css', 'tailwind', 'shadcn', 'json'] as const;
@@ -319,7 +321,23 @@ ${scale(t)
 2. Headings: \`--font-display\`, weight ${headingWeight(t)}, tracking ${headingTracking(t)}, line height 1.1; balance their wrapping (\`text-wrap: balance\`).
 3. Body: line height ${t.leading}, lines 60–75 characters wide (\`max-width: 68ch\`).
 4. Tabular numbers (\`font-variant-numeric: tabular-nums\`) wherever figures line up in columns.
-5. Weight and size carry hierarchy; don't add colour to do the same job.`;
+5. Weight and size carry hierarchy; don't add colour to do the same job.${typeWatch(t)}`;
+}
+
+/** What to do about each type check that didn't pass, so the brief carries the caveat. */
+const TYPE_ADVICE: Record<string, string> = {
+  size: 'Body text is under 15px: keep long reading at `--text-base` or larger and use smaller steps only for labels.',
+  leading: 'Body line height is outside 1.4–1.8: paragraphs need at least 1.5 (WCAG 1.4.12).',
+  'body-face': 'The body family is a headline cut: use it for short UI text, and set long reading in a calmer text face.',
+  hierarchy: 'Headings and body share one family with little weight difference: lean on size and spacing to separate them.',
+  hero: 'The largest step is big for phones: below 640px, cap hero lines at `--text-3xl`.',
+};
+
+function typeWatch(t: TypeInput): string {
+  const notes = checkType(t)
+    .filter((c) => c.grade !== 'pass')
+    .map((c) => `- ${c.label} (${c.value}, ${c.grade === 'fail' ? 'fails' : 'borderline'}): ${TYPE_ADVICE[c.id]}`);
+  return notes.length ? `\n\nWatch:\n\n${notes.join('\n')}` : '';
 }
 
 const SCALE_USE: Record<string, string> = {
@@ -362,9 +380,10 @@ ${s.pill ? '4' : '3'}. Nested corners shrink: an element inside a padded card us
 
 export function toPrompt(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE): string {
   const failing = [...runChecks(p.light), ...runChecks(p.dark)].filter((r) => !r.pass).length;
-  return `# Design system: ${colorName(p.roles.light.primary)}
+  const style = styleOf(p.roles.light, t, s);
+  return `# Design system: ${style ? `${style.name} — ` : ''}${colorName(p.roles.light.primary)}
 
-You're helping me build UI for my project. Take every colour, type and shape decision from the system below — it's an OKLCH palette from Carmine, with each text and UI pair verified against WCAG 2 and APCA, chart colours checked for colour-blind separation, and a type scale and shape to match.
+You're helping me build UI for my project. Take every colour, type and shape decision from the system below — it's an OKLCH palette from Carmine, with each text and UI pair verified against WCAG 2 and APCA, chart colours checked for colour-blind separation, and a type scale and shape to match.${style ? ` It starts from Carmine's ${style.name} style: ${style.mood}` : ''}
 
 ## Pigments
 

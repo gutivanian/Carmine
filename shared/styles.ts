@@ -1,10 +1,10 @@
 // Whole looks: a palette, a type pairing and a shape preset applied in one step.
 
-import { DEFAULT_STATUS, type Roles } from './palette.ts';
-import { SHAPE_PRESETS, type ShapeInput } from './shape.ts';
-import { PAIRINGS, type Pairing } from './type.ts';
+import { DEFAULT_STATUS, FIVE, pairFromFive, type Roles } from './palette.ts';
+import { sameShape, SHAPE_PRESETS, type ShapeInput } from './shape.ts';
+import { pairingOf, PAIRINGS, type Pairing, type TypeInput } from './type.ts';
 
-export type Style = { id: string; name: string; roles: Roles; pairing: Pairing; shape: ShapeInput };
+export type Style = { id: string; name: string; mood: string; roles: Roles; pairing: Pairing; shape: ShapeInput };
 
 type Five = [background: string, text: string, primary: string, secondary: string, accent: string];
 
@@ -12,8 +12,24 @@ function make(id: string, name: string, [background, text, primary, secondary, a
   const p = PAIRINGS.find((x) => x.id === pairing);
   const s = SHAPE_PRESETS.find((x) => x.id === shape);
   if (!p || !s) throw new Error(`style ${id}: unknown pairing ${pairing} or shape ${shape}`);
-  return { id, name, roles: { background, text, primary, secondary, accent, ...DEFAULT_STATUS }, pairing: p, shape: s.shape };
+  return { id, name, mood: MOODS[id] ?? '', roles: { background, text, primary, secondary, accent, ...DEFAULT_STATUS }, pairing: p, shape: s.shape };
 }
+
+/** One line on the feel each style is after; the AI prompt quotes it. */
+const MOODS: Record<string, string> = {
+  editorial: 'a magazine voice — serif headlines, sharp corners, a single red spark.',
+  fintech: 'calm, precise and trustworthy — crisp corners, dense tables, green for gains.',
+  brutalist: 'loud and raw — hard offset shadows, thick outlines, no softness.',
+  playful: 'friendly and bouncy — pill buttons, warm colours, generous rounding.',
+  luxury: 'quiet and expensive — fine serifs, sharp edges, lots of space, gold restraint.',
+  startup: 'confident product marketing — rounded cards, a bold violet, clean sans.',
+  newspaper: 'print-like and serious — black ink, hairlines, one red for urgency.',
+  garden: 'earthy and soft — olive greens, warm ochre, gentle corners.',
+  terminal: 'a developer tool — dark canvas, monospace accents, compact spacing.',
+  elevated: 'layered app UI — tonal surfaces with soft shadows and rounded cards.',
+  riso: 'risograph zine — overprinted pink, blue and yellow, crisp and graphic.',
+  calm: 'quiet wellness — sage greens, airy spacing, nothing shouting.',
+};
 
 export const STYLES: Style[] = [
   make('editorial', 'Editorial', ['#f5f3ee', '#18171a', '#222b45', '#5b5e6b', '#d6452f'], 'editorial', 'sharp'),
@@ -29,3 +45,15 @@ export const STYLES: Style[] = [
   make('riso', 'Riso', ['#fbf6f3', '#1d1a2b', '#e8408f', '#0067a5', '#ffb000'], 'zine', 'crisp'),
   make('calm', 'Calm', ['#f3f6f4', '#1d2a24', '#3f7d65', '#2d4a3e', '#e3a87a'], 'gallery', 'airy'),
 ];
+
+/** The style these choices still match exactly, if any: same light pigments, pairing and shape. */
+export function styleOf(light: Partial<Roles>, t: TypeInput, s: ShapeInput): Style | null {
+  const pairing = pairingOf(t)?.id;
+  return (
+    STYLES.find((st) => {
+      if (st.pairing.id !== pairing || !sameShape(st.shape, s)) return false;
+      const want = pairFromFive(st.roles).light;
+      return FIVE.every((k) => want[k].toLowerCase() === light[k]?.toLowerCase());
+    }) ?? null
+  );
+}
