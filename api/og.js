@@ -9415,35 +9415,49 @@ function cardTree(c) {
 
 //#endregion
 //#region edge/og.ts
-/** One weight of a family, subset to the glyphs drawn. Google serves TTF to non-browser clients. */
+/** Google Fonts picks the file format from the user agent; a non-browser one gets TrueType. */
+const UA = { "User-Agent": "carmine-og/1.0" };
+/** satori reads TrueType and OpenType, not WOFF2. */
+function isSfnt(buf) {
+	const tag = new DataView(buf).getUint32(0);
+	return tag === 65536 || tag === 1330926671 || tag === 1953658213;
+}
+/** One weight of a family, subset to the glyphs drawn. */
 async function loadFont(f, weight, text) {
 	const base = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(f.family)}`;
 	const subset = `&text=${encodeURIComponent(text)}`;
-	for (const url of [`${base}:wght@${weight}${subset}`, `${base}${subset}`]) {
-		const css = await fetch(url).then((r) => r.ok ? r.text() : "");
+	for (const url of [`${base}:wght@${weight}${subset}`, `${base}${subset}`]) try {
+		const css = await fetch(url, { headers: UA }).then((r) => r.ok ? r.text() : "");
 		const src = /src:\s*url\(([^)]+)\)/.exec(css)?.[1];
-		if (src) return fetch(src).then((r) => r.ok ? r.arrayBuffer() : null);
-	}
+		if (!src) continue;
+		const buf = await fetch(src, { headers: UA }).then((r) => r.ok ? r.arrayBuffer() : null);
+		if (buf && buf.byteLength > 4 && isSfnt(buf)) return buf;
+	} catch {}
 	return null;
 }
 async function handler(req) {
 	const card = cardFor(new URL(req.url).searchParams);
 	const [display, body] = await Promise.all([loadFont(card.display, card.weight, card.text.display), loadFont(card.body, 400, card.text.body)]);
-	const fonts = [...display ? [{
+	const any = display ?? body;
+	const fonts = any ? [{
 		name: "Display",
-		data: display,
+		data: display ?? any,
 		weight: card.weight,
 		style: "normal"
-	}] : [], ...body ? [{
+	}, {
 		name: "Body",
-		data: body,
+		data: body ?? any,
 		weight: 400,
 		style: "normal"
-	}] : []];
+	}] : void 0;
+	const status = `display=${display ? "ok" : "missing"}; body=${body ? "ok" : "missing"}`;
 	return new ImageResponse(cardTree(card), {
 		...OG_SIZE,
 		fonts,
-		headers: { "Cache-Control": "public, max-age=86400, s-maxage=31536000, immutable" }
+		headers: {
+			"x-og-fonts": status,
+			"Cache-Control": display && body ? "public, max-age=86400, s-maxage=31536000, immutable" : "public, max-age=60"
+		}
 	});
 }
 
