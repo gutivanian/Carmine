@@ -781,14 +781,26 @@ const [download] = await Promise.all([page.waitForEvent('download'), dlg.locator
 check('download works', download.suggestedFilename() === 'carmine.tokens.json', download.suggestedFilename());
 await dlg.locator('button', { hasText: 'Copy share link' }).click();
 await sleep(150);
-check('share link copied', (await page.evaluate(() => navigator.clipboard.readText())).includes('#t='));
+const shareLink = await page.evaluate(() => navigator.clipboard.readText());
+check('share link copied, state in the query', new URL(shareLink).search === '?' + new URL(page.url()).hash.slice(1), shareLink);
 await page.keyboard.press('Escape');
 
 // ---------- share link restores state ----------
 const url = page.url();
 const p2 = await ctx.newPage();
 await p2.goto(url, { waitUntil: 'networkidle' });
-check('share link restores palette', (await p2.evaluate(() => location.hash)) === new URL(url).hash);
+check('hash link restores palette', (await p2.evaluate(() => location.hash)) === new URL(url).hash);
+await p2.goto(BASE + new URL(shareLink).pathname + new URL(shareLink).search, { waitUntil: 'networkidle' });
+check('query link restores palette and moves it to the hash', (await p2.evaluate(() => location.search)) === '' && (await p2.evaluate(() => location.hash)) === new URL(url).hash);
+check('page carries a preview image', (await p2.locator('meta[property="og:image"]').getAttribute('content'))?.includes('/api/og'));
+if (!BASE.includes('localhost')) {
+  // On the real host the middleware names the look and points the image at it.
+  const html = await (await fetch(BASE + new URL(shareLink).search)).text();
+  check('share page: og:image carries the look', html.includes('/api/og?') && html.includes(`l=${new URL(url).hash.match(/l=([0-9a-f]+)/)[1]}`));
+  const img = await fetch(BASE + '/api/og' + new URL(shareLink).search);
+  const buf = Buffer.from(await img.arrayBuffer());
+  check('share image: 1200×630 PNG', img.headers.get('content-type') === 'image/png' && buf.readUInt32BE(16) === 1200 && buf.readUInt32BE(20) === 630, `${img.status} ${img.headers.get('content-type')}`);
+}
 await p2.close();
 
 // ---------- hide desk ----------

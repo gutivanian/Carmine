@@ -14,7 +14,9 @@
     "preview": "vite preview --port 3005 --strictPort"
   },
   "dependencies": {
-    "@lucide/svelte": "^1.52.0"
+    "@lucide/svelte": "^1.52.0",
+    "@vercel/functions": "^3.12.1",
+    "@vercel/og": "^0.8.6"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.1",

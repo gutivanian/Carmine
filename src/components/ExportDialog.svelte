@@ -27,8 +27,11 @@
     toasts.host = open ? 'export' : 'page';
   });
 
+  /** Query rather than hash, so link previews (which never see a hash) can show the look. */
+  const shareUrl = () => `${location.origin}/?${location.hash.slice(1)}`;
+
   async function copy(kind: 'text' | 'link') {
-    const ok = await copyText(kind === 'text' ? text : location.href);
+    const ok = await copyText(kind === 'text' ? text : shareUrl());
     if (!ok) {
       toasts.show('Copy failed — your browser blocked clipboard access. Select the text and copy it manually.', {
         tone: 'error',
