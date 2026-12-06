@@ -6,7 +6,7 @@
 //   st  = success, warning, error, info as 24 hex digits (only when set by hand)
 //   h   = harmony, n = neutral tint × 1000
 //   v   = light | dark | split, t = preview template
-//   f, ty = type (see type.ts), sh = shape (see shape.ts), only when not the default
+//   f, ty = type (see type.ts), sh = shape (see shape.ts), mo = motion (see motion.ts), only when not the default
 
 import { isHex, normalizeHex } from './color.ts';
 import {
@@ -24,11 +24,12 @@ import {
   type SchemeName,
   type Status,
 } from './palette.ts';
+import { decodeMotion, encodeMotion, type MotionInput } from './motion.ts';
 import { decodeShape, encodeShape, type ShapeInput } from './shape.ts';
 import { decodeType, encodeType, type TypeInput } from './type.ts';
 
 export type View = Scheme | 'split';
-export type UrlState = Partial<PaletteInput> & { view?: View; template?: string; type?: TypeInput; shape?: ShapeInput };
+export type UrlState = Partial<PaletteInput> & { view?: View; template?: string; type?: TypeInput; shape?: ShapeInput; motion?: MotionInput };
 
 const pack = (values: string[]) => values.map((v) => v.slice(1)).join('');
 
@@ -39,7 +40,7 @@ function unpack<K extends string>(raw: string | null, keys: readonly K[]): Recor
   return Object.fromEntries(keys.map((k, i) => [k, normalizeHex(parts[i])])) as Record<K, string>;
 }
 
-export function encodeState(input: PaletteInput, extra: { view?: View; template?: string; type?: TypeInput; shape?: ShapeInput } = {}): string {
+export function encodeState(input: PaletteInput, extra: { view?: View; template?: string; type?: TypeInput; shape?: ShapeInput; motion?: MotionInput } = {}): string {
   const q = new URLSearchParams();
   if (extra.template) q.set('t', extra.template);
   if (extra.view) q.set('v', extra.view);
@@ -56,6 +57,7 @@ export function encodeState(input: PaletteInput, extra: { view?: View; template?
   q.set('n', String(Math.round(input.tint * 1000)));
   if (extra.type) encodeType(extra.type, q);
   if (extra.shape) encodeShape(extra.shape, q);
+  if (extra.motion) encodeMotion(extra.motion, q);
   return q.toString();
 }
 
@@ -94,5 +96,7 @@ export function decodeState(query: string | URLSearchParams): UrlState {
   if (type) out.type = type;
   const shape = decodeShape(q);
   if (shape) out.shape = shape;
+  const motion = decodeMotion(q);
+  if (motion) out.motion = motion;
   return out;
 }

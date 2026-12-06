@@ -33,6 +33,15 @@ import type { DataPalette } from '../../shared/dataviz.ts';
 import { PRESETS, type Preset } from '../../shared/presets.ts';
 import type { Style } from '../../shared/styles.ts';
 import {
+  DEFAULT_MOTION,
+  MOTION_PRESETS,
+  motionPresetOf,
+  motionToStyle,
+  sanitizeMotion,
+  shuffleMotion,
+  type MotionInput,
+} from '../../shared/motion.ts';
+import {
   applyPairing,
   DEFAULT_TYPE,
   PAIRINGS,
@@ -95,13 +104,17 @@ export type Vision = (typeof VISIONS)[number]['id'];
 /** Share of the visible preview painted by each colour family. */
 export type Coverage = { neutral: number; primary: number; secondary: number; accent: number; status: number };
 
-export type SavedPalette = PaletteInput & { id: string; name: string; createdAt: string; type?: TypeInput; shape?: ShapeInput };
+export type SavedPalette = PaletteInput & { id: string; name: string; createdAt: string; type?: TypeInput; shape?: ShapeInput; motion?: MotionInput };
 
-type Snapshot = PaletteInput & {
+/** Styles for a look other than the current one (the pinned side of Compare). */
+export type Look = { light: string; dark: string; type: string; shape: string; motion: string; fonts: TypeInput };
+
+export type Snapshot = PaletteInput & {
   harmonyChoice: HarmonyChoice;
   darkPinned: Partial<Record<FiveKey, boolean>>;
   type: TypeInput;
   shape: ShapeInput;
+  motion: MotionInput;
 };
 
 const HISTORY_LIMIT = 100;
@@ -172,6 +185,11 @@ class Studio {
   /** Radius, pills, density, elevation and borders for the preview and exports. */
   shape = $state<ShapeInput>({ ...DEFAULT_SHAPE });
   shapeLocked = $state(false);
+  /** Durations and easing for the preview and exports. */
+  motion = $state<MotionInput>({ ...DEFAULT_MOTION });
+  motionLocked = $state(false);
+  /** A pinned look shown beside the current one; null when not comparing. */
+  compare = $state<Snapshot | null>(null);
 
   /** The scheme being edited (and shown, unless split is on). */
   scheme = $state<Scheme>('light');
@@ -217,14 +235,30 @@ class Studio {
   pairing = $derived(pairingOf(this.type));
   shapeStyle = $derived(shapeToStyle(this.shape));
   shapePreset = $derived(shapePresetOf(this.shape));
+  motionStyle = $derived(motionToStyle(this.motion));
+  motionPreset = $derived(motionPresetOf(this.motion));
+  /** Everything the preview needs to draw the pinned look. */
+  compareLook = $derived.by((): Look | null => {
+    const c = this.compare;
+    if (!c) return null;
+    const p = buildPalette({ flags: c.flags, light: c.light, dark: c.dark, status: c.status, harmony: c.harmony, tint: c.tint });
+    return {
+      light: tokensToStyle(p.light, p.data.light),
+      dark: tokensToStyle(p.dark, p.data.dark),
+      type: typeToStyle(c.type),
+      shape: shapeToStyle(c.shape),
+      motion: motionToStyle(c.motion),
+      fonts: c.type,
+    };
+  });
   hash = $derived(
-    encodeState(this.input, { view: this.split ? 'split' : this.scheme, template: this.template, type: this.type, shape: this.shape }),
+    encodeState(this.input, { view: this.split ? 'split' : this.scheme, template: this.template, type: this.type, shape: this.shape, motion: this.motion }),
   );
   /** Pigments Mix is allowed to change: owned by the current set and not locked. */
   mixable = $derived(FIVE.filter((k) => ownsRole(this.flags, k) && !this.locks[k]));
   lockedCount = $derived(FIVE.filter((k) => ownsRole(this.flags, k) && this.locks[k]).length);
   /** Whether Mix has anything to change: an unlocked pigment or unlocked type. */
-  canMix = $derived(this.mixable.length > 0 || !this.typeLocked || !this.shapeLocked);
+  canMix = $derived(this.mixable.length > 0 || !this.typeLocked || !this.shapeLocked || !this.motionLocked);
   canUndo = $derived(this.#past.length > 0);
   canRedo = $derived(this.#future.length > 0);
 
@@ -260,6 +294,8 @@ class Studio {
     else if (url.light && url.dark) this.type = { ...DEFAULT_TYPE };
     if (url.shape) this.shape = url.shape;
     else if (url.light && url.dark) this.shape = { ...DEFAULT_SHAPE };
+    if (url.motion) this.motion = url.motion;
+    else if (url.light && url.dark) this.motion = { ...DEFAULT_MOTION };
     if (url.flags) this.flags = url.flags;
     if (url.status) this.status = url.status;
     if (url.harmony) this.harmony = url.harmony;
@@ -290,6 +326,7 @@ class Studio {
       darkPinned: { ...this.darkPinned },
       type: { ...this.type },
       shape: { ...this.shape },
+      motion: { ...this.motion },
     };
   }
 
@@ -304,6 +341,7 @@ class Studio {
     this.darkPinned = { ...s.darkPinned };
     this.type = { ...s.type };
     this.shape = { ...s.shape };
+    this.motion = { ...s.motion };
   }
 
   #push(s: Snapshot) {
@@ -414,6 +452,7 @@ class Studio {
     this.commit(() => {
       if (!this.typeLocked) this.type = shuffleType(this.type);
       if (!this.shapeLocked) this.shape = shuffleShape(this.shape);
+      if (!this.motionLocked) this.motion = shuffleMotion(this.motion);
       if (this.mixable.length === 0) return;
       const next = shuffle({
         light: this.light,
@@ -440,6 +479,7 @@ class Studio {
         this.tint = p.tint;
         if (p.type) this.type = sanitizeType(p.type) ?? this.type;
         if (p.shape) this.shape = sanitizeShape(p.shape) ?? this.shape;
+        if (p.motion) this.motion = sanitizeMotion(p.motion) ?? this.motion;
       } else {
         const pair = pairFromFive(p.roles);
         this.light = pair.light;
@@ -467,6 +507,7 @@ class Studio {
       this.darkPinned = {};
       this.type = applyPairing({ ...DEFAULT_TYPE }, s.pairing);
       this.shape = { ...s.shape };
+      this.motion = { ...s.motion };
     });
   }
 
@@ -518,6 +559,43 @@ class Studio {
   setShapePreset(id: string) {
     const p = SHAPE_PRESETS.find((x) => x.id === id);
     if (p) this.commit(() => (this.shape = { ...p.shape }));
+  }
+
+  // ---------- motion ----------
+
+  /** For sliders: call between beginEdit / endEdit so a drag is one undo step. */
+  setMotion(patch: Partial<MotionInput>) {
+    this.motion = { ...this.motion, ...patch };
+  }
+
+  commitMotion(patch: Partial<MotionInput>) {
+    this.commit(() => (this.motion = { ...this.motion, ...patch }));
+  }
+
+  setMotionPreset(id: string) {
+    const p = MOTION_PRESETS.find((x) => x.id === id);
+    if (p) this.commit(() => (this.motion = { ...p.motion }));
+  }
+
+  // ---------- compare ----------
+
+  /** Pin the current look as A; edits after this are B. */
+  pinCompare() {
+    this.compare = this.#snapshot();
+    this.split = false;
+  }
+
+  /** Put the pinned look back as the current one (undoable); the current one becomes the pin. */
+  swapCompare() {
+    const pinned = this.compare;
+    if (!pinned) return;
+    const current = this.#snapshot();
+    this.commit(() => this.#restore(pinned));
+    this.compare = current;
+  }
+
+  endCompare() {
+    this.compare = null;
   }
 
   // ---------- prefs ----------
@@ -582,6 +660,7 @@ class Studio {
       ...$state.snapshot(this.input),
       type: $state.snapshot(this.type),
       shape: $state.snapshot(this.shape),
+      motion: $state.snapshot(this.motion),
       id: crypto.randomUUID(),
       name: name?.trim().slice(0, 60) || colorName(this.light.primary),
       createdAt: new Date().toISOString(),

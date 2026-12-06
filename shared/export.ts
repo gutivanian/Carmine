@@ -16,6 +16,7 @@ import {
 } from './type.ts';
 import { styleOf } from './styles.ts';
 import { checkType } from './typecheck.ts';
+import { DEFAULT_MOTION, durations, EASINGS, motionPresetOf, motionTokens, type MotionInput } from './motion.ts';
 import { DEFAULT_SHAPE, shapePresetOf, shapeTokens, type ShapeInput } from './shape.ts';
 
 export const FORMATS = ['prompt', 'css', 'tailwind', 'shadcn', 'json'] as const;
@@ -34,19 +35,19 @@ export const FORMAT_INFO: Record<Format, FormatInfo> = {
     label: 'AI prompt',
     file: 'carmine-prompt.md',
     mime: 'text/markdown',
-    howTo: 'Paste into Claude, ChatGPT, Cursor or v0 before asking for UI. It carries the colour and type tokens, how to use them, chart colours and the contrast results.',
+    howTo: 'Paste into Claude, ChatGPT, Cursor or v0 before asking for UI. It carries the colour, type, shape and motion tokens, how to use them, chart colours and the contrast results.',
   },
   css: {
     label: 'CSS',
     file: 'carmine.css',
     mime: 'text/css',
-    howTo: 'Custom properties for type, light and dark, chart colours included. Toggle with data-theme="dark" on <html>.',
+    howTo: 'Custom properties for type, shape, motion, light and dark, chart colours included. Toggle with data-theme="dark" on <html>.',
   },
   tailwind: {
     label: 'Tailwind',
     file: 'carmine-tailwind.css',
     mime: 'text/css',
-    howTo: 'Tailwind v4: the variables plus @theme blocks, so bg-primary-solid, font-display, text-2xl and fill-cat-1 work.',
+    howTo: 'Tailwind v4: the variables plus @theme blocks, so bg-primary-solid, font-display, text-2xl, rounded-lg, ease-standard and fill-cat-1 work.',
   },
   shadcn: {
     label: 'shadcn',
@@ -141,17 +142,34 @@ function shapeBlock(s: ShapeInput): string {
   return `:root {\n${lines.join('\n')}\n}`;
 }
 
-export function toCss(p: Palette, hexComments = true, type?: TypeInput, shape?: ShapeInput): string {
+function motionBlock(m: MotionInput): string {
+  const x = motionTokens(m);
+  return [
+    ':root {',
+    ...Object.entries(x.duration).map(([k, v]) => `  --duration-${k}: ${v};`),
+    `  --ease-standard: ${x.ease.standard};`,
+    `  --ease-exit: ${x.ease.exit};`,
+    '}',
+    '@media (prefers-reduced-motion: reduce) {',
+    '  :root {',
+    ...Object.keys(x.duration).map((k) => `    --duration-${k}: 0ms;`),
+    '  }',
+    '}',
+  ].join('\n');
+}
+
+export function toCss(p: Palette, hexComments = true, type?: TypeInput, shape?: ShapeInput, motion?: MotionInput): string {
   return [
     `/* Carmine palette · light is the default, dark under [data-theme="dark"] */`,
     ...(type ? [typeBlock(type)] : []),
     ...(shape ? [shapeBlock(shape)] : []),
+    ...(motion ? [motionBlock(motion)] : []),
     block(':root', p.light, p.data.light, hexComments),
     block('[data-theme="dark"]', p.dark, p.data.dark, hexComments),
   ].join('\n\n');
 }
 
-export function toTailwind(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE): string {
+export function toTailwind(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE, m: MotionInput = DEFAULT_MOTION): string {
   const names = [
     ...TOKEN_KEYS,
     ...p.data.light.categorical.map((_, i) => `cat-${i + 1}`),
@@ -162,7 +180,7 @@ export function toTailwind(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInpu
     '@import "tailwindcss";',
     '@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));',
     '',
-    toCss(p, false, undefined, s),
+    toCss(p, false, undefined, s, m),
     '',
     '/* Utilities: bg-bg, text-fg, bg-primary-solid, text-primary-fg, border-border, fill-cat-1 … */',
     `@theme inline {\n${names.map((n) => `  --color-${n}: var(--c-${n});`).join('\n')}\n}`,
@@ -178,11 +196,15 @@ export function toTailwind(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInpu
       `  --spacing: ${Math.round(0.25 * s.density * 10000) / 10000}rem;`,
       ...Object.entries(shapeTokens(s).radius).filter(([k]) => k !== 'pill').map(([k, v]) => `  --radius-${k}: ${v};`),
       `  --shadow-card: ${shapeTokens(s).shadow};`,
+      `  --ease-standard: ${motionTokens(m).ease.standard};`,
+      `  --ease-exit: ${motionTokens(m).ease.exit};`,
+      `  --default-transition-duration: var(--duration-base);`,
+      `  --default-transition-timing-function: var(--ease-standard);`,
     ].join('\n')}\n}`,
   ].join('\n');
 }
 
-export function toJson(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE): string {
+export function toJson(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE, m: MotionInput = DEFAULT_MOTION): string {
   const color = (hex: string, oklch?: string) => ({ $type: 'color', $value: hex, ...(oklch ? { $extensions: { oklch } } : {}) });
   const group = (t: Tokens) => Object.fromEntries(TOKEN_KEYS.map((k) => [k, color(hexOf(t, k), cssOklch(t[k]))]));
   const chart = (d: DataPalette) => ({
@@ -219,6 +241,18 @@ export function toJson(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = 
           shadowCard: { $type: 'shadow', $value: x.shadow },
         };
       })(),
+      motion: (() => {
+        const d = durations(m);
+        const bezier = (css: string) => (css === 'linear' ? [0, 0, 1, 1] : css.slice(13, -1).split(',').map(Number));
+        const x = motionTokens(m);
+        return {
+          duration: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, { $type: 'duration', $value: `${v}ms` }])),
+          easing: {
+            standard: { $type: 'cubicBezier', $value: bezier(x.ease.standard) },
+            exit: { $type: 'cubicBezier', $value: bezier(x.ease.exit) },
+          },
+        };
+      })(),
     },
     null,
     2,
@@ -247,7 +281,7 @@ const SHADCN: [string, keyof Tokens][] = [
   ['ring', 'ring'],
 ];
 
-export function toShadcn(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE): string {
+export function toShadcn(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE, m: MotionInput = DEFAULT_MOTION): string {
   const body = (t: Tokens, d: DataPalette) =>
     [
       ...SHADCN.map(([name, key]) => `  --${name}: ${cssOklch(t[key])};`),
@@ -258,6 +292,7 @@ export function toShadcn(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput 
     `:root {\n  --radius: ${s.pill ? '999px' : `${Math.round((s.radius / 14) * 0.625 * 1000) / 1000}rem`};\n${body(p.light, p.data.light)}\n}`,
     `.dark {\n${body(p.dark, p.data.dark)}\n}`,
     `/* Fonts: ${fontLink(t)} */\n@theme inline {\n  --font-sans: ${fontStack(fontById(t.body))};\n  --font-serif: ${fontStack(fontById(t.display))};\n  --font-mono: ${fontStack(fontById(t.mono))};\n}`,
+    `/* Motion */\n${motionBlock(m)}\n@theme inline {\n  --default-transition-duration: var(--duration-base);\n  --default-transition-timing-function: var(--ease-standard);\n}`,
   ].join('\n\n');
 }
 
@@ -378,12 +413,37 @@ ${s.pill ? '3' : '2'}. ${shadowRule}
 ${s.pill ? '4' : '3'}. Nested corners shrink: an element inside a padded card uses a radius no larger than the card's minus the padding.`;
 }
 
-export function toPrompt(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE): string {
+function motionSection(m: MotionInput): string {
+  const preset = motionPresetOf(m);
+  const x = motionTokens(m);
+  if (m.duration === 0)
+    return `## Motion
+
+${preset ? `Preset: ${preset.name}. ` : ''}No motion: state changes are instant. Don't add transitions or animations; \`--duration-*\` are all 0ms so anything already using them stays still.`;
+  return `## Motion
+
+${preset ? `Preset: ${preset.name}. ` : ''}${EASINGS.find((e) => e.id === m.easing)?.name} easing, ${m.duration}ms base.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| \`--duration-fast\` | ${x.duration.fast} | hover and press feedback, colour changes, toggles |
+| \`--duration-base\` | ${x.duration.base} | menus, tooltips, tabs, small panels appearing |
+| \`--duration-slow\` | ${x.duration.slow} | dialogs, drawers, page-level transitions |
+| \`--ease-standard\` | \`${x.ease.standard}\` | anything entering or changing in place |
+| \`--ease-exit\` | \`${x.ease.exit}\` | anything leaving the screen |
+
+1. Every transition and animation takes its duration and easing from these tokens — no literal \`ms\` or \`ease\` values.
+2. Animate only \`opacity\`, \`transform\`, colours and shadows; never width, height, top or left.
+3. Exits are faster than entrances: use \`--duration-fast\` with \`--ease-exit\`.
+4. Honour \`prefers-reduced-motion\`: the tokens drop to 0ms there, so nothing may animate with hard-coded timings.${m.easing === 'bouncy' ? '\n5. The overshoot curve suits small things (toggles, badges, buttons); move large panels with a plain ease-out instead.' : ''}`;
+}
+
+export function toPrompt(p: Palette, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE, m: MotionInput = DEFAULT_MOTION): string {
   const failing = [...runChecks(p.light), ...runChecks(p.dark)].filter((r) => !r.pass).length;
-  const style = styleOf(p.roles.light, t, s);
+  const style = styleOf(p.roles.light, t, s, m);
   return `# Design system: ${style ? `${style.name} — ` : ''}${colorName(p.roles.light.primary)}
 
-You're helping me build UI for my project. Take every colour, type and shape decision from the system below — it's an OKLCH palette from Carmine, with each text and UI pair verified against WCAG 2 and APCA, chart colours checked for colour-blind separation, and a type scale and shape to match.${style ? ` It starts from Carmine's ${style.name} style: ${style.mood}` : ''}
+You're helping me build UI for my project. Take every colour, type, shape and motion decision from the system below — it's an OKLCH palette from Carmine, with each text and UI pair verified against WCAG 2 and APCA, chart colours checked for colour-blind separation, and a type scale, shape and motion to match.${style ? ` It starts from Carmine's ${style.name} style: ${style.mood}` : ''}
 
 ## Pigments
 
@@ -394,12 +454,14 @@ ${pigmentTable(p)}
 Add these custom properties to the global stylesheet. Light is the default; dark applies when \`<html>\` has \`data-theme="dark"\`.
 
 \`\`\`css
-${toCss(p, false, t, s)}
+${toCss(p, false, t, s, m)}
 \`\`\`
 
 ${typeSection(t)}
 
 ${shapeSection(s)}
+
+${motionSection(m)}
 
 ## Where each token goes
 
@@ -422,7 +484,7 @@ ${shapeSection(s)}
 
 ## Constraints
 
-1. No colour, font, radius or spacing literals in components — they all go through a token.
+1. No colour, font, radius, spacing or timing literals in components — they all go through a token.
 2. Neutrals carry most of each screen. Keep colour to about a third of it and the accent to roughly a tenth.
 3. One primary button per view; everything else is secondary or a plain link.
 4. Respect \`prefers-color-scheme\` until the user picks a theme, then store their choice.
@@ -442,17 +504,23 @@ ${failing ? `\n⚠ ${failing} pair(s) miss their target. Avoid them for small te
 
 // ---------- dispatch ----------
 
-export function exportPalette(p: Palette, format: Format, t: TypeInput = DEFAULT_TYPE, s: ShapeInput = DEFAULT_SHAPE): string {
+export function exportPalette(
+  p: Palette,
+  format: Format,
+  t: TypeInput = DEFAULT_TYPE,
+  s: ShapeInput = DEFAULT_SHAPE,
+  m: MotionInput = DEFAULT_MOTION,
+): string {
   switch (format) {
     case 'prompt':
-      return toPrompt(p, t, s);
+      return toPrompt(p, t, s, m);
     case 'css':
-      return toCss(p, true, t, s);
+      return toCss(p, true, t, s, m);
     case 'tailwind':
-      return toTailwind(p, t, s);
+      return toTailwind(p, t, s, m);
     case 'shadcn':
-      return toShadcn(p, t, s);
+      return toShadcn(p, t, s, m);
     case 'json':
-      return toJson(p, t, s);
+      return toJson(p, t, s, m);
   }
 }

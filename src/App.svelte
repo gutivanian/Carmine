@@ -3,6 +3,7 @@
   import Columns2 from '@lucide/svelte/icons/columns-2';
   import Copy from '@lucide/svelte/icons/copy';
   import Eye from '@lucide/svelte/icons/eye';
+  import GitCompare from '@lucide/svelte/icons/git-compare';
   import LayoutTemplate from '@lucide/svelte/icons/layout-template';
   import MonitorSmartphone from '@lucide/svelte/icons/monitor-smartphone';
   import Moon from '@lucide/svelte/icons/moon';
@@ -35,7 +36,9 @@
   type ViewMode = 'light' | 'dark' | 'split';
 
   // Device frames: render the page at the real width, scaled down if the window is narrower.
-  const frameWidth = $derived(DEVICES.find((d) => d.id === studio.device)?.width ?? null);
+  const deviceWidth = $derived(DEVICES.find((d) => d.id === studio.device)?.width ?? null);
+  // Comparing puts two pages side by side, each at the device width.
+  const frameWidth = $derived(deviceWidth && studio.compare ? deviceWidth * 2 + 2 : deviceWidth);
   let availWidth = $state(0);
   let frameHeight = $state(0);
   const scale = $derived(frameWidth && availWidth ? Math.min(1, availWidth / frameWidth) : 1);
@@ -51,12 +54,20 @@
   });
 
   function setViewMode(v: ViewMode) {
-    if (v === 'split') studio.split = true;
+    if (v === 'split') {
+      studio.endCompare();
+      studio.split = true;
+    }
     else studio.setView(v);
   }
 
+  function toggleCompare() {
+    if (studio.compare) studio.endCompare();
+    else studio.pinCompare();
+  }
+
   async function copyPrompt() {
-    if (!(await copyText(toPrompt(studio.palette, studio.type, studio.shape)))) {
+    if (!(await copyText(toPrompt(studio.palette, studio.type, studio.shape, studio.motion)))) {
       toasts.show('Copy failed — your browser blocked clipboard access. Use Export instead.', { tone: 'error' });
       return;
     }
@@ -134,6 +145,8 @@
       studio.setDesk(!studio.deskOpen);
     } else if (key === 's') {
       setViewMode(studio.split ? studio.scheme : 'split');
+    } else if (key === 'c') {
+      toggleCompare();
     }
   }
 </script>
@@ -170,7 +183,7 @@
       type="button"
       class="btn btn-ink mix"
       disabled={!studio.canMix}
-      title={studio.canMix ? 'Mix — locked pigments and type stay (Space)' : 'Every pigment and the type are locked'}
+      title={studio.canMix ? 'Mix — locked pigments, type, shape and motion stay (Space)' : 'Everything is locked'}
       onclick={() => studio.shuffle()}
     >
       <ShuffleIcon strokeWidth={1.75} /><span class="mix-label">Mix</span><span class="kbd on-ink">Space</span>
@@ -195,6 +208,16 @@
       ]}
     />
 
+    <button
+      type="button"
+      class="btn btn-icon compare-toggle"
+      aria-pressed={!!studio.compare}
+      title={studio.compare ? 'Stop comparing (C)' : 'Compare — pin this look as A, keep editing B (C)'}
+      onclick={toggleCompare}
+    >
+      <GitCompare strokeWidth={1.75} /><span class="sr-only">Compare</span>
+    </button>
+
     <label class="vision" class:active={studio.vision !== 'none'} title="Simulate colour-vision deficiency">
       <Eye size={15} strokeWidth={1.75} aria-hidden="true" />
       <span class="sr-only">Vision simulation</span>
@@ -218,6 +241,15 @@
         Simulating {VISIONS.find((v) => v.id === studio.vision)?.label.toLowerCase()} across the preview.
         <button type="button" onclick={() => (studio.vision = 'none')}>Turn off</button>
       </p>
+    {/if}
+    {#if studio.compare}
+      <div class="vision-flag compare-bar" role="group" aria-label="Compare">
+        <GitCompare size={14} strokeWidth={1.75} aria-hidden="true" />
+        <span><b>A</b> pinned · <b>B</b> editing</span>
+        <button type="button" title="Make A the current look and pin B" onclick={() => studio.swapCompare()}>Swap</button>
+        <button type="button" title="Pin the current look as A" onclick={() => studio.pinCompare()}>Pin B</button>
+        <button type="button" class="end" onclick={() => studio.endCompare()}>Done</button>
+      </div>
     {/if}
     {#if frameWidth}
       <div class="viewport" bind:clientWidth={availWidth}>
@@ -414,6 +446,21 @@
     background: var(--ui-ink);
     color: var(--ui-on-ink);
     font-size: var(--text-xs);
+  }
+  .compare-bar {
+    position: sticky;
+    top: 56px;
+    z-index: 4;
+  }
+  .compare-bar > button:first-of-type {
+    margin-left: auto;
+  }
+  .compare-bar > button:not(:first-of-type) {
+    margin-left: 0;
+  }
+  .compare-toggle[aria-pressed='true'] {
+    background: var(--ui-ink);
+    color: var(--ui-on-ink);
   }
   .vision-flag button {
     margin-left: auto;

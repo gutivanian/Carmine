@@ -147,10 +147,12 @@ await mixBtn.click();
 check('unlocked pigments still change', (await hashParam(page, 'l')).slice(18) !== other);
 const typeLock = page.locator('.desk .type .head button[aria-pressed]');
 const shapeLock = page.locator('.desk .shape .head button[aria-pressed]');
-await typeLock.click(); // Mix also changes type and shape unless they're locked
+const motionLock = page.locator('.desk .motion .head button[aria-pressed]');
+await typeLock.click(); // Mix also changes type, shape and motion unless they're locked
 await shapeLock.click();
+await motionLock.click();
 await setBtn('Single').click();
-check('Single + locked primary + locked type + locked shape disables Mix', await mixBtn.isDisabled());
+check('Single + locked primary + locked type, shape and motion disables Mix', await mixBtn.isDisabled());
 check('…and explains why', (await page.locator('.mix-hint.stuck').count()) === 1);
 await typeLock.click();
 check('unlocked type alone re-enables Mix', !(await mixBtn.isDisabled()));
@@ -158,10 +160,14 @@ await typeLock.click();
 await shapeLock.click();
 check('unlocked shape alone re-enables Mix', !(await mixBtn.isDisabled()));
 await shapeLock.click();
+await motionLock.click();
+check('unlocked motion alone re-enables Mix', !(await mixBtn.isDisabled()));
+await motionLock.click();
 await lockBtn('Primary').click();
 check('unlock re-enables Mix', !(await mixBtn.isDisabled()));
 await typeLock.click();
 await shapeLock.click();
+await motionLock.click();
 await setBtn('Trio').click();
 // keyboard users: Tab onto a lock, Space must toggle it (not mix)
 await lockBtn('Accent').focus();
@@ -327,7 +333,7 @@ check('picking a preset applies it and closes', (await hashParam(page, 'l')) !==
   await page.screenshot({ path: `${OUT}/library-styles.png` });
   await lib.locator('.card', { hasText: 'Brutalist' }).click();
   await sleep(200);
-  check('styles: applying sets palette, type and shape', (await hashParam(page, 'sh')) === '0.0.105.hard.2' && (await hashParam(page, 'f'))?.startsWith('unbounded.archivo.') && (await hashParam(page, 'l'))?.includes('ff4f00'));
+  check('styles: applying sets palette, type and shape', (await hashParam(page, 'sh')) === '0.0.105.hard.2' && (await hashParam(page, 'f'))?.startsWith('unbounded.archivo.') && (await hashParam(page, 'l'))?.includes('ff4f00') && (await hashParam(page, 'mo')) === '100.linear');
   check('styles: closes the library', !(await lib.isVisible()));
   await page.locator('header.top button.copy').click();
   await sleep(200);
@@ -574,6 +580,112 @@ await page.keyboard.press('Escape');
   check('shape: prompt has a Shape section', (await page.evaluate(() => navigator.clipboard.readText())).includes('## Shape'));
   await reset.click();
   check('shape: reset clears the hash', (await hashParam(page, 'sh')) === null);
+}
+
+// ---------- motion ----------
+{
+  const motion = page.locator('.desk .motion');
+  const css = (sel, prop) => page.evaluate(([sel, prop]) => getComputedStyle(document.querySelector(sel))[prop], [sel, prop]);
+  await page.selectOption('label[title="Sample site"] select', 'product');
+  const reset = motion.locator('button[title="Reset motion"]');
+  if (await reset.isEnabled()) await reset.click();
+  check('motion: default leaves the hash alone', (await hashParam(page, 'mo')) === null);
+  check('motion: default button transition is 120ms', (await css('.pv .pbtn', 'transitionDuration')).startsWith('0.12s'), await css('.pv .pbtn', 'transitionDuration'));
+
+  await motion.locator('label.row', { hasText: 'Preset' }).locator('select').selectOption('calm');
+  await sleep(150);
+  check('motion: preset goes into the hash', (await hashParam(page, 'mo')) === '320.gentle', await hashParam(page, 'mo'));
+  check('motion: preview transitions follow', (await css('.pv .pbtn', 'transitionDuration')).startsWith('0.192s') && (await css('.pv .pbtn', 'transitionTimingFunction')).includes('0.4, 0, 0.2, 1'));
+  check('motion: specimen plays on change', (await motion.locator('.specimen.on').count()) === 1);
+
+  await motion.locator('label.row', { hasText: 'Easing' }).locator('select').selectOption('bouncy');
+  await sleep(100);
+  check('motion: easing select', (await hashParam(page, 'mo')) === '320.bouncy');
+  check('motion: preset shows Custom', (await motion.locator('label.row', { hasText: 'Preset' }).locator('select').inputValue()) === '');
+
+  const dur = motion.locator('.slider input');
+  await dur.focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowLeft');
+  await sleep(100);
+  check('motion: duration slider and readout', (await motion.locator('.slider output').textContent()) === '174 / 290 / 464 ms', await motion.locator('.slider output').textContent());
+  await page.mouse.click(500, 500);
+  await page.keyboard.press('Control+z');
+  check('motion: undo steps back one nudge', (await hashParam(page, 'mo')) === '300.bouncy', await hashParam(page, 'mo'));
+
+  await motion.locator('label.row', { hasText: 'Preset' }).locator('select').selectOption('still');
+  await sleep(100);
+  check('motion: still reads as Still', (await motion.locator('.slider output').textContent()) === 'Still');
+  check('motion: still stops preview transitions', (await css('.pv .pbtn', 'transitionDuration')).startsWith('0s'));
+
+  await page.locator('header.top button.copy').click();
+  await sleep(200);
+  const brief = await page.evaluate(() => navigator.clipboard.readText());
+  check('motion: prompt has a Motion section', brief.includes('## Motion') && brief.includes('No motion'));
+
+  const lock = page.locator('.desk .motion .head button[aria-pressed]');
+  await lock.click();
+  const mo0 = await hashParam(page, 'mo');
+  await mixBtn.click();
+  check('motion: locked motion survives Mix', (await hashParam(page, 'mo')) === mo0);
+  await lock.click();
+  await mixBtn.click();
+  check('motion: Mix changes motion, never to still', (await hashParam(page, 'mo')) !== mo0 && !(await hashParam(page, 'mo'))?.startsWith('0.'));
+  if (await reset.isEnabled()) await reset.click();
+  check('motion: reset clears the hash', (await hashParam(page, 'mo')) === null);
+
+  const shared = await ctx.newPage();
+  await shared.goto(BASE + '/#mo=260.bouncy', { waitUntil: 'networkidle' });
+  check('motion: link restores motion', (await shared.locator('.desk .motion label.row', { hasText: 'Preset' }).locator('select').inputValue()) === 'bouncy');
+  await shared.close();
+}
+
+// ---------- compare ----------
+{
+  const toggle = page.locator('header.top .compare-toggle');
+  await page.selectOption('label[title="Sample site"] select', 'product');
+  const before = await page.evaluate(() => location.hash);
+  await toggle.click();
+  check('compare: two pages side by side', (await page.locator('.compare .side .pv').count()) === 2);
+  check('compare: toggle shows pressed', (await toggle.getAttribute('aria-pressed')) === 'true');
+  const boxes = await page.locator('.compare .side').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
+  check('compare: halves sit side by side', boxes[0].right <= boxes[1].left + 3 && Math.abs(boxes[0].width - boxes[1].width) < 4);
+  check('compare: pinned side is inert', (await page.locator('.compare .side').first().getAttribute('inert')) !== null);
+  const bgOf = (i) => page.locator('.compare .side .pv').nth(i).evaluate((e) => getComputedStyle(e).getPropertyValue('--c-bg'));
+  const fontOf = (i) => page.locator('.compare .side .pv').nth(i).evaluate((e) => getComputedStyle(e).getPropertyValue('--pv-body'));
+  check('compare: both start identical', (await bgOf(0)) === (await bgOf(1)));
+
+  await mixBtn.click();
+  await sleep(200);
+  const a = { bg: await bgOf(0), font: await fontOf(0) };
+  const b = { bg: await bgOf(1), font: await fontOf(1) };
+  check('compare: editing changes only B', (a.bg !== b.bg || a.font !== b.font));
+  const afterMix = await page.evaluate(() => location.hash);
+
+  await page.locator('.compare-bar button', { hasText: 'Swap' }).click();
+  await sleep(150);
+  check('compare: swap restores A as current', (await page.evaluate(() => location.hash)) === before);
+  check('compare: swap pins the other look', (await bgOf(0)) === b.bg && (await bgOf(1)) === a.bg && (await fontOf(0)) === b.font && (await fontOf(1)) === a.font, JSON.stringify({ a, b, now: [await bgOf(0), await bgOf(1), await fontOf(0), await fontOf(1)] }));
+  await page.mouse.click(500, 500);
+  await page.keyboard.press('Control+z');
+  check('compare: swap is one undo step', (await page.evaluate(() => location.hash)) === afterMix);
+
+  await page.keyboard.press('s');
+  check('compare: split view ends compare', (await page.locator('.compare').count()) === 0 && (await hashParam(page, 'v')) === 'split');
+  await page.keyboard.press('s');
+  await page.keyboard.press('c');
+  check('compare: C toggles it', (await page.locator('.compare').count()) === 1);
+
+  await page.selectOption('label[title="Screen size"] select', 'phone');
+  await sleep(200);
+  const frame = await page.locator('.frame').evaluate((e) => e.style.width);
+  check('compare: device frames double up', frame === '782px', frame);
+  await page.selectOption('label[title="Screen size"] select', 'fit');
+  await page.screenshot({ path: `${OUT}/compare.png` });
+
+  await page.locator('.compare-bar button', { hasText: 'Done' }).click();
+  check('compare: done returns to one page', (await page.locator('.compare').count()) === 0 && (await page.locator('.pv').count()) === 1);
+  await page.mouse.click(500, 500);
+  await page.keyboard.press('Control+z');
 }
 
 // ---------- palette from an image ----------

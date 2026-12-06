@@ -12,7 +12,8 @@
   let wipe = $state(50);
   let dragging = $state(false);
 
-  const baseScheme = $derived(studio.split ? 'light' : studio.scheme);
+  const look = $derived(studio.compareLook);
+  const baseScheme = $derived(studio.split && !look ? 'light' : studio.scheme);
 
   // ---------- balance (coverage) ----------
 
@@ -32,6 +33,7 @@
     void studio.palette;
     void studio.typeStyle;
     void studio.shapeStyle;
+    void look;
     void studio.split;
     void studio.deskOpen;
     tick().then(remeasure);
@@ -48,7 +50,10 @@
   });
 
   $effect(() => {
-    for (const role of FONT_ROLES) ensureFont(fontById(studio.type[role]));
+    for (const role of FONT_ROLES) {
+      ensureFont(fontById(studio.type[role]));
+      if (look) ensureFont(fontById(look.fonts[role]));
+    }
     // Web fonts change line wraps and so what's painted: measure again once they're in.
     document.fonts.ready.then(remeasure);
   });
@@ -111,9 +116,22 @@
   bind:this={stage}
   style:filter={studio.vision === 'none' ? null : `url(#cv-${studio.vision})`}
 >
-  <Page scheme={baseScheme} bind:root={base} />
+  {#if look}
+    <div class="compare">
+      <section class="side" aria-label="A, pinned look" inert>
+        <div class="pin" aria-hidden="true"><span class="side-tag">A</span></div>
+        <Page scheme={baseScheme} {look} />
+      </section>
+      <section class="side" aria-label="B, current look">
+        <div class="pin" aria-hidden="true"><span class="side-tag side-b">B</span></div>
+        <Page scheme={baseScheme} bind:root={base} />
+      </section>
+    </div>
+  {:else}
+    <Page scheme={baseScheme} bind:root={base} />
+  {/if}
 
-  {#if studio.split}
+  {#if studio.split && !look}
     <div class="layer" style:clip-path="inset(0 0 0 {wipe}%)" aria-hidden="true" inert>
       <Page scheme="dark" />
     </div>
@@ -156,6 +174,42 @@
   .stage.dragging {
     user-select: none;
     cursor: ew-resize;
+  }
+  .compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    background: var(--ui-ink);
+  }
+  .side {
+    position: relative;
+    min-width: 0;
+  }
+  /* a zero-height sticky rail so the letter rides along under the top bar */
+  .pin {
+    position: sticky;
+    top: 86px; /* under the top bar and the compare bar */
+    z-index: 3;
+    height: 0;
+    pointer-events: none;
+  }
+  .side-tag {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--ui-ink);
+    color: var(--ui-on-ink);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    box-shadow: var(--ui-shadow);
+  }
+  .side-b {
+    background: var(--ui-carmine);
   }
   .layer {
     position: absolute;

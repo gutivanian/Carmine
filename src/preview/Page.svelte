@@ -16,7 +16,7 @@
   import Studio from './Studio.svelte';
   import WebApp from './WebApp.svelte';
   import type { Component } from 'svelte';
-  import type { Template } from '../lib/studio.svelte.ts';
+  import type { Look, Template } from '../lib/studio.svelte.ts';
 
   const PAGES: Record<Template, Component> = {
     product: Product,
@@ -36,12 +36,13 @@
   };
   const Current = $derived(PAGES[studio.template]);
 
-  let { scheme, root = $bindable() }: { scheme: Scheme; root?: HTMLDivElement } = $props();
+  let { scheme, look = null, root = $bindable() }: { scheme: Scheme; look?: Look | null; root?: HTMLDivElement } = $props();
+  const colours = $derived(look ? (scheme === 'dark' ? look.dark : look.light) : scheme === 'dark' ? studio.darkStyle : studio.lightStyle);
 </script>
 
 <div
   class="pv"
-  style="{scheme === 'dark' ? studio.darkStyle : studio.lightStyle}; {studio.typeStyle}; {studio.shapeStyle}"
+  style="{colours}; {look?.type ?? studio.typeStyle}; {look?.shape ?? studio.shapeStyle}; {look?.motion ?? studio.motionStyle}"
   data-scheme={scheme}
   data-role="background"
   bind:this={root}
@@ -72,6 +73,14 @@
     --pv-d: 1;
     --pv-shadow: none;
     --pv-bw: 1px;
+    /* motion controls; the shared --dur-* / --ease-out the templates use follow them */
+    --pv-dur-fast: 120ms;
+    --pv-dur: 200ms;
+    --pv-dur-slow: 320ms;
+    --pv-ease: cubic-bezier(0.2, 0, 0, 1);
+    --dur-short: var(--pv-dur-fast);
+    --dur-med: var(--pv-dur);
+    --ease-out: var(--pv-ease);
     container-type: inline-size;
     min-height: 100dvh;
     background: var(--c-bg);
@@ -164,7 +173,7 @@
     transition:
       background-color var(--dur-short) var(--ease-out),
       border-color var(--dur-short) var(--ease-out),
-      transform 100ms var(--ease-out);
+      transform var(--pv-dur-fast) var(--ease-out);
   }
   :where(.pv) :global(.pbtn:active) {
     transform: translateY(1px);
