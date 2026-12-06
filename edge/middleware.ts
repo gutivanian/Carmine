@@ -1,9 +1,8 @@
 // Share links (/?l=…&d=…) get their own title and preview image, so chat apps unfurl the look.
 // Everything else passes straight through to the static site.
 import { next } from '@vercel/functions';
-import { cardFor, isShareQuery } from './shared/og.ts';
+import { cardFor, isShareQuery } from '../shared/og.ts';
 
-export const config = { matcher: '/' };
 
 const attr = (v: string) => v.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 

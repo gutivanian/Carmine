@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["shared/**/*.ts", "src/**/*.ts", "src/**/*.svelte", "api/**/*.ts", "middleware.ts", "vite.config.ts"]
+  "include": ["shared/**/*.ts", "src/**/*.ts", "src/**/*.svelte", "edge/**/*.ts", "vite.config.ts"]
 }

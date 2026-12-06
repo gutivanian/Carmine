@@ -3,7 +3,6 @@ import { ImageResponse } from '@vercel/og';
 import { cardFor, cardTree, OG_SIZE } from '../shared/og.ts';
 import type { Font } from '../shared/type.ts';
 
-export const config = { runtime: 'edge' };
 
 /** One weight of a family, subset to the glyphs drawn. Google serves TTF to non-browser clients. */
 async function loadFont(f: Font, weight: number, text: string): Promise<ArrayBuffer | null> {
