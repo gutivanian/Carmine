@@ -11,6 +11,8 @@
     "icons": "node scripts/icons.mjs",
     "fonts": "node scripts/fonts.mjs",
     "test:e2e": "node tests/e2e.mjs",
+    "test:site": "node tests/site.mjs",
+    "test:unit": "vitest run",
     "preview": "vite preview --port 3005 --strictPort"
   },
   "dependencies": {
@@ -21,11 +23,13 @@
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@types/node": "^26.6.4",
+    "happy-dom": "^21.0.4",
     "playwright": "^1.63.0",
     "sharp": "^0.35.5",
     "svelte": "^5.57.1",
     "svelte-check": "^4.7.6",
     "typescript": "^6.0.3",
-    "vite": "^8.3.3"
+    "vite": "^8.3.3",
+    "vitest": "^5.1.2"
   }
 }

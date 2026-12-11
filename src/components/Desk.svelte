@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Globe from '@lucide/svelte/icons/globe';
   import ImageUp from '@lucide/svelte/icons/image-up';
   import Library from '@lucide/svelte/icons/library';
   import { importImage } from '../lib/import.ts';
@@ -14,7 +15,7 @@
   import ShapePanel from './ShapePanel.svelte';
   import MotionPanel from './MotionPanel.svelte';
 
-  let { onlibrary }: { onlibrary: () => void } = $props();
+  let { onlibrary, onsite }: { onlibrary: () => void; onsite: () => void } = $props();
 
   const toggle = (r: RoleKey) => (studio.activeChip = studio.activeChip === r ? null : r);
 
@@ -119,6 +120,7 @@
             }}
           />
         </label>
+        <button type="button" class="btn" title="Mix from a website's colours and fonts" onclick={onsite}><Globe strokeWidth={1.75} />Site</button>
         <button type="button" class="btn" onclick={onlibrary}><Library strokeWidth={1.75} />Library</button>
       </span>
     </div>
@@ -249,6 +251,8 @@
   }
   .mix-head {
     display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
     justify-content: space-between;
     align-items: center;
   }

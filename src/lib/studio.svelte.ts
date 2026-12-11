@@ -496,6 +496,22 @@ class Studio {
     this.applyPreset({ id: 'import', name, roles: { ...five, ...DEFAULT_STATUS } });
   }
 
+  /** Colours and fonts read from a website, as one undoable step. Fonts not in the catalogue are left alone. */
+  applySite(five: Five, fonts: Partial<Record<FontRole, string | null>>) {
+    this.commit(() => {
+      const pair = pairFromFive(five);
+      this.light = pair.light;
+      this.dark = pair.dark;
+      this.flags = { ...this.flags, single: false, secondary: true, accent: true };
+      this.darkPinned = {};
+      const next = { ...this.type };
+      for (const role of ['display', 'body', 'mono'] as const) if (fonts[role]) next[role] = fonts[role]!;
+      // One family for the whole site: it sets the headings too.
+      if (fonts.body && !fonts.display) next.display = fonts.body;
+      this.type = next;
+    });
+  }
+
   /** A whole look: palette, type pairing and shape in one undoable step. */
   applyStyle(s: Style) {
     this.commit(() => {

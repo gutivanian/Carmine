@@ -19,6 +19,7 @@
   import Pick from './components/Pick.svelte';
   import ExportDialog from './components/ExportDialog.svelte';
   import LibraryDialog from './components/LibraryDialog.svelte';
+  import SiteDialog from './components/SiteDialog.svelte';
   import Segmented from './components/Segmented.svelte';
   import Toasts from './components/Toasts.svelte';
   import { copyText } from './lib/clipboard.ts';
@@ -29,6 +30,7 @@
 
   let exportOpen = $state(false);
   let libraryOpen = $state(false);
+  let siteOpen = $state(false);
   let sheetOpen = $state(false);
   let copied = $state(false);
   let copiedTimer: ReturnType<typeof setTimeout>;
@@ -118,7 +120,7 @@
       return;
     }
     const t = e.target as HTMLElement;
-    if (exportOpen || libraryOpen || t.closest('input, textarea, select, [contenteditable]')) return;
+    if (exportOpen || libraryOpen || siteOpen || t.closest('input, textarea, select, [contenteditable]')) return;
     const mod = e.metaKey || e.ctrlKey;
     if (mod && e.key.toLowerCase() === 'z') {
       e.preventDefault();
@@ -269,7 +271,7 @@
 
   <aside class="rail" class:open={sheetOpen} aria-label="Palette controls">
     {#if studio.deskOpen || sheetOpen}
-      <Desk onlibrary={() => (libraryOpen = true)} />
+      <Desk onlibrary={() => (libraryOpen = true)} onsite={() => (siteOpen = true)} />
     {:else}
       <MiniDesk />
     {/if}
@@ -282,6 +284,7 @@
 
 <ExportDialog bind:open={exportOpen} />
 <LibraryDialog bind:open={libraryOpen} />
+<SiteDialog bind:open={siteOpen} />
 <Toasts />
 
 <style>
