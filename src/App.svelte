@@ -3,6 +3,8 @@
   import Columns2 from '@lucide/svelte/icons/columns-2';
   import Copy from '@lucide/svelte/icons/copy';
   import Eye from '@lucide/svelte/icons/eye';
+  import Globe from '@lucide/svelte/icons/globe';
+  import ImageUp from '@lucide/svelte/icons/image-up';
   import GitCompare from '@lucide/svelte/icons/git-compare';
   import LayoutTemplate from '@lucide/svelte/icons/layout-template';
   import MonitorSmartphone from '@lucide/svelte/icons/monitor-smartphone';
@@ -196,6 +198,23 @@
     <button type="button" class="btn btn-icon" title="Redo (Ctrl+Shift+Z)" disabled={!studio.canRedo} onclick={() => studio.redo()}>
       <Redo2 strokeWidth={1.75} /><span class="sr-only">Redo</span>
     </button>
+    <span class="sep" aria-hidden="true"></span>
+    <label class="btn btn-icon from-image" title="Mix from an image (or drop one on the page)">
+      <ImageUp strokeWidth={1.75} /><span class="sr-only">Mix from an image</span>
+      <input
+        class="sr-only"
+        type="file"
+        accept="image/*"
+        onchange={(e) => {
+          const f = e.currentTarget.files?.[0];
+          if (f) importImage(f);
+          e.currentTarget.value = '';
+        }}
+      />
+    </label>
+    <button type="button" class="btn btn-icon from-site" title="Mix from a website's colours and fonts" onclick={() => (siteOpen = true)}>
+      <Globe strokeWidth={1.75} /><span class="sr-only">Mix from a website</span>
+    </button>
   </div>
 
   <div class="right">
@@ -271,7 +290,7 @@
 
   <aside class="rail" class:open={sheetOpen} aria-label="Palette controls">
     {#if studio.deskOpen || sheetOpen}
-      <Desk onlibrary={() => (libraryOpen = true)} onsite={() => (siteOpen = true)} />
+      <Desk onlibrary={() => (libraryOpen = true)} />
     {:else}
       <MiniDesk />
     {/if}
@@ -345,7 +364,21 @@
   }
   .mixer {
     display: flex;
+    align-items: center;
     gap: 4px;
+  }
+  .sep {
+    width: 1px;
+    height: 24px;
+    margin: 0 4px;
+    background: var(--ui-rule);
+  }
+  .from-image {
+    cursor: pointer;
+  }
+  .from-image:focus-within {
+    outline: 2px solid var(--ui-focus);
+    outline-offset: 2px;
   }
   .mix .kbd.on-ink {
     border-color: currentColor;

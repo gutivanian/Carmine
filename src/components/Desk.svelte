@@ -1,8 +1,5 @@
 <script lang="ts">
-  import Globe from '@lucide/svelte/icons/globe';
-  import ImageUp from '@lucide/svelte/icons/image-up';
   import Library from '@lucide/svelte/icons/library';
-  import { importImage } from '../lib/import.ts';
   import PanelRightClose from '@lucide/svelte/icons/panel-right-close';
   import { HARMONIES, type HarmonyChoice, type RoleKey, type SchemeName } from '../../shared/palette.ts';
   import { studio } from '../lib/studio.svelte.ts';
@@ -15,7 +12,7 @@
   import ShapePanel from './ShapePanel.svelte';
   import MotionPanel from './MotionPanel.svelte';
 
-  let { onlibrary, onsite }: { onlibrary: () => void; onsite: () => void } = $props();
+  let { onlibrary }: { onlibrary: () => void } = $props();
 
   const toggle = (r: RoleKey) => (studio.activeChip = studio.activeChip === r ? null : r);
 
@@ -107,20 +104,6 @@
     <div class="mix-head">
       <h2>Mixing</h2>
       <span class="mix-acts">
-        <label class="btn" title="Mix a palette from an image (or drop one on the page)">
-          <ImageUp strokeWidth={1.75} />Image
-          <input
-            class="sr-only"
-            type="file"
-            accept="image/*"
-            onchange={(e) => {
-              const f = e.currentTarget.files?.[0];
-              if (f) importImage(f);
-              e.currentTarget.value = '';
-            }}
-          />
-        </label>
-        <button type="button" class="btn" title="Mix from a website's colours and fonts" onclick={onsite}><Globe strokeWidth={1.75} />Site</button>
         <button type="button" class="btn" onclick={onlibrary}><Library strokeWidth={1.75} />Library</button>
       </span>
     </div>
@@ -241,13 +224,6 @@
   .mix-acts {
     display: flex;
     gap: 6px;
-  }
-  .mix-acts label {
-    cursor: pointer;
-  }
-  .mix-acts label:focus-within {
-    outline: 2px solid var(--ui-focus);
-    outline-offset: 2px;
   }
   .mix-head {
     display: flex;

@@ -723,7 +723,7 @@ await page.keyboard.press('Escape');
     return { text: l.slice(0, 6), background: l.slice(6, 12), primary: l.slice(12, 18), accent: l.slice(24, 30) };
   };
   const before = await hashParam(page, 'l');
-  await page.locator('.desk .mix-acts input[type=file]').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: logo });
+  await page.locator('header.top .from-image input[type=file]').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: logo });
   await page.waitForFunction((b) => new URLSearchParams(location.hash.slice(1)).get('l') !== b, before, { timeout: 5000 }).catch(() => {});
   const got = await five();
   const [pr, pg, pb] = rgb(got.primary);
